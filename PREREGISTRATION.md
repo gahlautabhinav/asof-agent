@@ -153,4 +153,9 @@ The calculation treats each stock-day as a single forecast per arm. The study av
 
 ## Amendments
 
-**2026-12-22, amendment 1: code structure only, before any study run.** `scripts/build_prompt.py` now accepts stories and prices only from the point-in-time gateway (`scripts/gateway.py`) and late stories or outcomes only from `scripts/leaks.py`. The selection rules, seeds, layout and prompts are unchanged: tests compare it with the registered version on 300 random cases per run, the registered example prompts are reproduced exactly, and all 13 earlier pilot prompts rebuild to the same hashes. The self-check that used to run inside the script moved to `tests/`.
+**2026-12-22, amendment 1: code structure only, before any study run.**
+- `scripts/build_prompt.py` now accepts stories and prices only from the point-in-time gateway (`scripts/gateway.py`), and late stories or outcomes only from `scripts/leaks.py`.
+- The clean/late split and the repeated-title rule moved from `scripts/coverage_check.py` to `scripts/stories.py` and `scripts/leaks.py`. Session times now come from `scripts/sessions.py`.
+- A story whose article time has no timezone is now refused; the registered code would have stopped with an error. All 31,138 stories downloaded so far have one.
+- The script's built-in self-check is now a set of tests in `tests/test_prompt_path.py`.
+- The selection rules, seeds, layout and prompts are unchanged. Tests compare the split and the final prompts with the registered code on 300 random cases per run, the registered example prompts are reproduced exactly, and the 13 pilot prompts made before this change rebuild to the same hashes.

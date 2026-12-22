@@ -1,10 +1,11 @@
 import datetime as dt
+from dataclasses import replace
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from gateway import Gateway, Record, Served, read_time
+from gateway import Gateway, Record, Served, read_time, write_log
 
 UTC = dt.timezone.utc
 NOW = dt.datetime(2026, 7, 8, 13, 25, tzinfo=UTC)
@@ -55,10 +56,29 @@ def test_boundary_and_simulated_time():
 def test_served_cannot_be_made_by_hand():
     with pytest.raises(TypeError):
         Served(rec(NOW, NOW), NOW, NOW, NOW)
+    served = Gateway(NOW).serve([rec(NOW, NOW)])[0]
+    with pytest.raises(TypeError):
+        replace(served, record=rec("2027-01-01T00:00:00Z", "2027-01-01T00:00:00Z"))
+
+
+def test_served_payload_cannot_change():
+    payload = {"title": "before", "tickers": ["A"]}
+    served = Gateway(NOW).serve([Record("t", "x", NOW, NOW, payload)])[0]
+    payload["title"] = "after"
+    payload["tickers"].append("B")
+    assert served.record.payload["title"] == "before" and served.record.payload["tickers"] == ["A"]
+    with pytest.raises(TypeError):
+        served.record.payload["title"] = "after"
+
+
+def test_reasons_name_the_late_time():
+    gate, later = Gateway(NOW), NOW + dt.timedelta(hours=1)
+    gate.serve([rec(NOW, later), rec(later, NOW), rec(later, later)])
+    assert [a["reason"].split()[0] for a in gate.audit] == ["event_time", "first_seen_time", "both"]
 
 
 def test_audit_file(tmp_path):
     gate = Gateway(NOW)
     gate.serve([rec(NOW, NOW), rec("unknown", NOW)])
-    gate.write_audit(tmp_path / "a" / "audit.jsonl")
+    write_log(tmp_path / "a" / "audit.jsonl", gate.audit)
     assert len((tmp_path / "a" / "audit.jsonl").read_text().splitlines()) == 2

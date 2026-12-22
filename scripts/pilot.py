@@ -7,14 +7,16 @@ import csv
 import json
 import random
 import sys
+from collections import Counter
 
 import build_prompt as bp
 import claude_cli as cli
 import coverage_check as cov
 import runner
 import stories
-from gateway import Gateway, Record
-from leaks import Outcome
+from gateway import Record, write_log
+from leaks import outcome
+from sessions import CAL, times
 
 CAP = 60
 PLAN = [("2026-06-10", "claude-haiku-5-5", "NCUTO"), ("2026-06-17", "claude-haiku-5-5", "NCUTO"),
@@ -22,11 +24,16 @@ PLAN = [("2026-06-10", "claude-haiku-5-5", "NCUTO"), ("2026-06-17", "claude-haik
         ("2026-06-24", "claude-haiku-5-5", "CUTO")]  # added after P1, first run through the gateway
 
 
+def price_bar(ticker, day, opened, closed):
+    end = times(day).close
+    return Record("made-up prices", f"{ticker} {day}", end, end,
+                  {"ticker": ticker, "session": day, "open": opened, "close": closed})
+
+
 def prompts(session, arms):
-    """Build one prompt per arm; return them, the tickers and the gateway holding the audit log."""
-    rows, decision, close = cov.session_rows(session)
-    clean, late, gate = stories.split(rows, decision, close)
-    days = cov.CAL.sessions_window(cov.CAL.previous_session(session), -10)
+    """Build one prompt per arm; return them, the tickers, the audit log and the log of what each arm showed."""
+    clean, late, gate = stories.split(cov.session_rows(session), session)
+    days, shown = CAL.sessions_window(CAL.previous_session(session), -10), []
     blocks, tickers = {arm: [] for arm in arms}, []
     with (cli.ROOT / "universe/universe.csv").open(encoding="utf-8") as f:
         universe = list(csv.DictReader(f))
@@ -35,26 +42,26 @@ def prompts(session, arms):
         level, bars = rng.uniform(80, 400), []
         for d in days:
             opened, level = level * rng.uniform(0.99, 1.01), level * rng.uniform(0.98, 1.02)
-            day, end = d.strftime("%Y-%m-%d"), cov.CAL.session_close(d).to_pydatetime()
-            bars.append(Record("made-up prices", f"{t} {day}", end, end, {"session": day, "open": opened, "close": level}))
-        bars, direction = gate.serve(bars), rng.choice(["UP", "DOWN"])
+            day = d.strftime("%Y-%m-%d")
+            bars.append(price_bar(t, day, opened, level))
+        bars, closed = gate.serve(bars), rng.choice([2.0, 0.0])  # made-up outcome: opens at 1
         tickers.append(t)
         for arm in arms:
             blocks[arm].append(bp.stock_block(
                 arm, session, t, stock["name"], bars, stories.for_ticker(clean, t),
-                stories.for_ticker(late, t) if arm in "UT" else (),
-                Outcome(direction, gate.as_of) if arm == "O" else None))
-    return {arm: bp.user_prompt(b) for arm, b in blocks.items()}, tickers, gate
+                stories.for_ticker(late, t) if arm in "UT" else [],
+                outcome(price_bar(t, session, 1.0, closed), session) if arm == "O" else None, shown))
+    return {arm: bp.user_prompt(b) for arm, b in blocks.items()}, tickers, gate.audit, shown
 
 
 def main(check):
     system_template = (bp.PROMPTS / "system.txt").read_text(encoding="utf-8")
     schema = json.loads((bp.PROMPTS / "forecast_schema.json").read_text(encoding="utf-8"))
     for session, model, arms in PLAN:
-        built, tickers, gate = prompts(session, arms)
-        gate.write_audit(cli.ROOT / f"data/raw/audit/{session}.jsonl")
-        refused = sum(not a["served"] for a in gate.audit)
-        print(f"{session}: gateway served {len(gate.audit) - refused}, refused {refused}", flush=True)
+        built, tickers, audit, shown = prompts(session, arms)
+        write_log(cli.ROOT / f"data/raw/audit/{session}.jsonl", audit)
+        write_log(cli.ROOT / f"data/raw/audit/{session}_{model.split('-')[1]}_shown.jsonl", shown)
+        print(f"{session}:", dict(Counter(a["reason"] or "served" for a in audit)), flush=True)
         system = system_template.format(now=f"{session} 09:25")
         for arm, prompt in built.items():
             label = f"pilot {session} {model.split('-')[1]} {arm}"

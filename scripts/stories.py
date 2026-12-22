@@ -1,33 +1,29 @@
 """Turn stored GDELT rows into gateway records and split them for one session."""
-import datetime as dt
 import re
-from zoneinfo import ZoneInfo
 
-from gateway import Gateway, Record
+from gateway import Gateway, Record, audit_row, read_time
 from leaks import late_stories
-
-NY = ZoneInfo("America/New_York")
-
-
-def decision_time(session):
-    return dt.datetime.fromisoformat(f"{session}T09:25").replace(tzinfo=NY)
+from sessions import times
 
 
-def to_records(rows):
-    """Keep the first listing of each title. A refused first listing still blocks later copies."""
-    seen, out = set(), []
+def split(rows, session):
+    """Return (clean stories, late stories, gateway). The gateway's audit log covers every row."""
+    t, seen, records = times(session), set(), []
+    gate = Gateway(t.decision)
     for r in sorted(rows, key=lambda r: r["file_time"]):
-        key = re.sub(r"\W+", " ", r["title"]).strip().lower()
-        if key not in seen:
-            seen.add(key)
-            out.append(Record("gdelt", r["url"], r["file_time"], r["date"], r))
-    return out
-
-
-def split(rows, decision, close):
-    """Return (clean stories, late stories, gateway with its audit log)."""
-    records, gate = to_records(rows), Gateway(decision)
-    return gate.serve(records), late_stories(records, decision, close), gate
+        record = Record("gdelt", r["url"], r["file_time"], r["date"], r)
+        first_seen, _ = read_time(record.first_seen_time)
+        if first_seen and first_seen <= t.previous_close:
+            gate.audit.append(audit_row(gate.as_of, record, "before the news window"))
+            continue
+        # The first listing of a title counts. A refused first listing still blocks later copies.
+        title = re.sub(r"\W+", " ", r["title"]).strip().lower()
+        if title in seen:
+            gate.audit.append(audit_row(gate.as_of, record, "repeated title"))
+            continue
+        seen.add(title)
+        records.append(record)
+    return gate.serve(records), late_stories(records, session), gate
 
 
 def for_ticker(items, ticker):

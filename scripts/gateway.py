@@ -4,9 +4,11 @@ A record is served only if both of its times are readable, carry a timezone and 
 simulated time. Everything else is refused and logged. There is no option to relax this; the
 experiment's deliberate leaks live in leaks.py.
 """
+import copy
 import datetime as dt
 import json
-from dataclasses import dataclass
+from dataclasses import InitVar, dataclass, replace
+from types import MappingProxyType
 from typing import Any
 
 _KEY = object()
@@ -19,7 +21,12 @@ class Record:
     id: str
     first_seen_time: Any
     event_time: Any
-    payload: dict
+    payload: Any
+
+
+def freeze(record):
+    """Copy the payload and make it read-only, so later edits cannot reach a prompt."""
+    return replace(record, payload=MappingProxyType(copy.deepcopy(dict(record.payload))))
 
 
 @dataclass(frozen=True)
@@ -29,10 +36,10 @@ class Served:
     first_seen: dt.datetime
     event: dt.datetime
     as_of: dt.datetime
-    key: Any = None
+    key: InitVar[Any] = None
 
-    def __post_init__(self):
-        if self.key is not _KEY:
+    def __post_init__(self, key):
+        if key is not _KEY:
             raise TypeError("Served records come only from Gateway.serve")
 
 
@@ -56,6 +63,12 @@ def read_time(value):
         return None, "unreadable"
 
 
+def audit_row(as_of, record, reason):
+    return {"as_of": as_of.isoformat(), "source": record.source, "id": record.id,
+            "first_seen_time": str(record.first_seen_time), "event_time": str(record.event_time),
+            "served": reason is None, "reason": reason}
+
+
 class Gateway:
     def __init__(self, as_of):
         self.as_of, problem = read_time(as_of)
@@ -70,16 +83,19 @@ class Gateway:
             event, bad_event = read_time(r.event_time)
             if bad_seen or bad_event:
                 reason = f"first_seen_time {bad_seen}" if bad_seen else f"event_time {bad_event}"
-            elif first_seen > self.as_of or event > self.as_of:
-                reason = "after simulated time"
+            elif first_seen > self.as_of and event > self.as_of:
+                reason = "both times after simulated time"
+            elif first_seen > self.as_of:
+                reason = "first_seen_time after simulated time"
+            elif event > self.as_of:
+                reason = "event_time after simulated time"
             else:
                 reason = None
-                out.append(Served(r, first_seen, event, self.as_of, _KEY))
-            self.audit.append({"as_of": self.as_of.isoformat(), "source": r.source, "id": r.id,
-                               "first_seen_time": str(r.first_seen_time), "event_time": str(r.event_time),
-                               "served": reason is None, "reason": reason})
+                out.append(Served(freeze(r), first_seen, event, self.as_of, _KEY))
+            self.audit.append(audit_row(self.as_of, r, reason))
         return out
 
-    def write_audit(self, path):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("".join(json.dumps(a) + "\n" for a in self.audit), encoding="utf-8", newline="\n")
+
+def write_log(path, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8", newline="\n")

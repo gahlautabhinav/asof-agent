@@ -1,11 +1,15 @@
 """Date filter quoted from HKUDS/AI-Trader, for a comparison test only.
 
-Source: https://github.com/HKUDS/AI-Trader, agent_tools/tool_jina_search.py, December 2025 version.
+Source: https://github.com/HKUDS/AI-Trader/blob/81d570bb5009bf1346583fc3ec72a3dc0daa5b37/agent_tools/tool_jina_search.py
+(commit of 2025-11-03, the last version of this file before it was removed in 2026).
 Copyright (c) 2025 HKUDS. MIT License; full text in AI-Trader-LICENSE.txt.
 
 `parse_date_to_standard` is copied unchanged apart from its docstring. `keeps` restates the keep-or-drop
-branch of `_jina_search` as a function of one date, without the network code. The authors' comment on
-that branch, "If unable to parse date, keep this result", shows that failing open was a choice.
+branch of `_jina_search` as a function of one date, without the network code. It leaves out one branch:
+the original keeps every result when TODAY_DATE is not set.
+
+The authors' comment "If unable to parse date, keep this result" shows that keeping undated and
+unparseable results was a choice. Missing negative time-zone offsets looks like an oversight.
 """
 import re
 from datetime import datetime, timedelta

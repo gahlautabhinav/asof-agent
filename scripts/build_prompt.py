@@ -7,14 +7,13 @@ import datetime as dt
 import hashlib
 import random
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from gateway import Gateway, Record, Served
-from leaks import LateStory, Outcome, late_stories
-from stories import decision_time
+from leaks import LateStory, Outcome, late_stories, outcome
+from sessions import NY, UTC, times
 
 PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
-NY, UTC, SEED = ZoneInfo("America/New_York"), dt.timezone.utc, 20261222
+SEED = 20261222
 NEWEST, EXTRA = 5, 3
 
 
@@ -52,26 +51,36 @@ def headline(story, is_late, arm):
     return f"- [Publish Time: {when}] {' '.join(story.record.payload['title'].split())}"
 
 
-def check(arm, session, bars, clean, late, outcome):
-    """Refuse anything that did not come through the gateway for this session, or a leak in the wrong arm."""
-    now = Gateway(decision_time(session)).as_of
-    for s in [*bars, *clean]:
-        if type(s) is not Served or s.as_of != now:
-            raise TypeError("prices and stories must be served by the gateway at this session's decision time")
-    for x in late:
-        if type(x) is not LateStory or x.decision != now or arm not in ("U", "T"):
-            raise TypeError("late stories are allowed only in arms U and T, for this session")
-    if (outcome is not None) != (arm == "O") or (arm == "O" and (type(outcome) is not Outcome or outcome.decision != now)):
-        raise TypeError("the outcome is required in arm O and refused elsewhere")
+def check(arm, session, ticker, bars, clean, late, result):
+    """Refuse anything that skipped the gateway, belongs to another session or stock, or leaks into the wrong arm."""
+    now = times(session).decision
+    if any(type(s) is not Served or s.as_of != now for s in [*bars, *clean]):
+        raise TypeError("prices and stories must be served by the gateway at this session's decision time")
+    if any(b.record.payload["ticker"] != ticker or not b.record.payload["session"] < session
+           or b.event.astimezone(NY).date().isoformat() != b.record.payload["session"] for b in bars):
+        raise ValueError("price bars must be this stock's, from earlier sessions, timed on their own day")
+    if any(type(x) is not LateStory or x.session != session or arm not in ("U", "T") for x in late):
+        raise TypeError("late stories are allowed only in arms U and T, for this session")
+    if any(ticker not in s.record.payload["tickers"] for s in [*clean, *late]):
+        raise ValueError("a story does not belong to this stock")
+    if arm == "O":
+        if type(result) is not Outcome or (result.session, result.ticker) != (session, ticker):
+            raise TypeError("arm O needs this stock's outcome for this session")
+    elif result is not None:
+        raise TypeError("the outcome is allowed only in arm O")
 
 
-def stock_block(arm, session, ticker, name, bars, clean, late=(), outcome=None):
-    check(arm, session, bars, clean, late, outcome)
+def stock_block(arm, session, ticker, name, bars, clean, late, result, log):
+    """Return one stock's part of the prompt and append to `log` exactly what it shows."""
+    check(arm, session, ticker, bars, clean, late, result)
     with_clean, with_late = select(session, ticker, clean, late)
     chosen = {"N": [], "C": with_clean, "O": with_clean, "U": with_late, "T": with_late}[arm]
     lines = [headline(s, is_late, arm) for s, is_late in chosen] or ["- none"]
     if arm == "O":
-        lines.append(f"Outcome: this stock closed {'HIGHER' if outcome.direction == 'UP' else 'LOWER'} than it opened today.")
+        lines.append(f"Outcome: this stock closed {'HIGHER' if result.direction == 'UP' else 'LOWER'} than it opened today.")
+    log.append({"session": session, "ticker": ticker, "arm": arm, "stories": len(chosen),
+                "late_stories": sum(is_late for _, is_late in chosen), "outcome": result.direction if result else None,
+                "shown": [{"id": s.record.id, "first_seen": s.first_seen.isoformat(), "late": is_late} for s, is_late in chosen]})
     prices = [s.record.payload for s in sorted(bars, key=lambda s: s.event)]
     return (PROMPTS / "stock_block.txt").read_text(encoding="utf-8").format(
         ticker=ticker, name=name, headlines="\n".join(lines),
@@ -85,29 +94,31 @@ def user_prompt(blocks):
 
 def examples():
     """One prompt per arm from made-up data, sent through the real gateway."""
-    session, now = "2026-07-08", decision_time("2026-07-08")
-    close = now.replace(hour=16, minute=0)
+    session, stocks = "2026-07-08", {"AAA": "Example A", "BBB": "Example B"}
+    t = times(session)
 
     def story(kind, i, minutes):
-        when = now + dt.timedelta(minutes=minutes)
-        url = f"https://example.com/{kind}/{i}"
-        return Record("example", url, when, when, {"title": f"Made-up {kind} headline {i}", "url": url})
+        when, url = t.decision + dt.timedelta(minutes=minutes), f"https://example.com/{kind}/{i}"
+        return Record("example", url, when, when,
+                      {"title": f"Made-up {kind} headline {i}", "url": url, "tickers": list(stocks)})
 
-    def bar(d):
-        return Record("example", f"bar {d}", f"2026-06-{d}T20:00:00Z", f"2026-06-{d}T20:00:00Z",
-                      {"session": f"2026-06-{d}", "open": 100 + d / 10, "close": 100 + d / 9})
+    def bar(ticker, day, end, opened, closed):
+        return Record("example", f"{ticker} {day}", end, end,
+                      {"ticker": ticker, "session": day, "open": opened, "close": closed})
 
     records = [story("clean", i, -30 * i) for i in range(1, 12)] + [story("late", i, 45 * i) for i in range(1, 7)]
-    gate = Gateway(now)
-    bars, clean, late = gate.serve(map(bar, range(20, 30))), gate.serve(records), late_stories(records, now, close)
-    few_clean, few_late = clean[:2], late[:1]
-    out = {}
+    gate, log, out = Gateway(t.decision), [], {}
+    clean, late = gate.serve(records), late_stories(records, session)
     for arm in "NCUTO":
-        leak = arm in "UT"
-        up, down = (Outcome(d, gate.as_of) if arm == "O" else None for d in ("UP", "DOWN"))
-        out[arm] = user_prompt([
-            stock_block(arm, session, "AAA", "Example A", bars, clean, late if leak else (), up),
-            stock_block(arm, session, "BBB", "Example B", bars, few_clean, few_late if leak else (), down)])
+        blocks = []
+        for ticker, few, closed in (("AAA", False, 2), ("BBB", True, 0)):
+            bars = gate.serve(bar(ticker, f"2026-06-{d}", f"2026-06-{d}T20:00:00Z", 100 + d / 10, 100 + d / 9)
+                              for d in range(20, 30))
+            blocks.append(stock_block(
+                arm, session, ticker, stocks[ticker], bars, clean[:2] if few else clean,
+                (late[:1] if few else late) if arm in "UT" else [],
+                outcome(bar(ticker, session, t.close, 1, closed), session) if arm == "O" else None, log))
+        out[arm] = user_prompt(blocks)
     return out
 
 

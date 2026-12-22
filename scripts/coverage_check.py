@@ -18,9 +18,8 @@ import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import exchange_calendars as xcals
-
 import stories
+from sessions import CAL, times
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data/raw/headlines"
@@ -28,7 +27,6 @@ URL = "https://data.gdeltproject.org/gdeltv3/gal/{:%Y%m%d%H%M}00.gal.json.gz"
 START, END = "2026-07-01", "2026-12-21"
 ALIASES = {k: re.compile(v) for k, v in json.loads((ROOT / "universe/aliases.json").read_text()).items()}
 QUOTE_PAGE = re.compile(r"Stock (?:Price|Quote)\b.*(?:Quote|History|Chart)|Stock Quote", re.I)  # not stories
-CAL = xcals.get_calendar("XNYS")
 
 
 def fetch(minute):
@@ -61,9 +59,7 @@ def fetch(minute):
 def session_rows(day):
     """Matched headlines from the previous close to this session's close."""
     path = RAW / f"{day}.jsonl"
-    session = CAL.date_to_session(day)
-    start = CAL.previous_close(CAL.session_open(session)).to_pydatetime()
-    end = CAL.session_close(session).to_pydatetime()
+    start, _, end = times(day)
     if not path.exists():
         minutes = [start + dt.timedelta(minutes=i) for i in range(int((end - start).total_seconds() // 60) + 1)]
         minutes = [m for m in minutes if m.minute % 15 in (1, 2, 3)]
@@ -74,8 +70,7 @@ def session_rows(day):
             raise RuntimeError(f"{day}: {failed} files failed; not saved")
         RAW.mkdir(parents=True, exist_ok=True)
         path.write_text("".join(json.dumps(r) + "\n" for _, rows in results for r in rows), encoding="utf-8")
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
-    return rows, stories.decision_time(day), end
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
 def main():
@@ -92,7 +87,7 @@ def main():
         days = [d for m in range(7, 13) for d in sorted(rng.sample([s for s in sessions if s[5:7] == f"{m:02}"], 2))]
     counts = []
     for day in days:
-        clean, late, _ = stories.split(*session_rows(day))
+        clean, late, _ = stories.split(session_rows(day), day)
         for t in ALIASES:
             counts.append((day, t, len(stories.for_ticker(clean, t)), len(stories.for_ticker(late, t))))
         print(day, "clean", len(clean), "late", len(late), flush=True)
