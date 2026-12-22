@@ -1,0 +1,22 @@
+{
+ "NVDA": "\\bNvidia\\b|\\bNVIDIA\\b|\\bNVDA\\b",
+ "GOOG": "\\bGoogle\\b|\\bAlphabet(?:'s| Inc| stock| shares)|\\bGOOGL?\\b",
+ "AAPL": "\\bApple(?:'s| Inc| stock| shares| Watch| Intelligence| CEO| App Store| Vision| TV\\+?)|\\biPhone|\\bAAPL\\b",
+ "MSFT": "\\bMicrosoft\\b|\\bMSFT\\b",
+ "AMZN": "\\bAmazon(?:'s|\\.com| stock| shares| Web Services| Prime| CEO| Inc| workers| layoffs)|\\bAWS\\b|\\bAMZN\\b",
+ "TSLA": "\\bTesla\\b|\\bTSLA\\b",
+ "META": "\\bMeta(?:'s| Platforms| stock| shares| CEO| AI)\\b|\\bFacebook\\b|\\bInstagram\\b",
+ "BRK-B": "\\bBerkshire Hathaway\\b|\\bBerkshire's\\b|\\bWarren Buffett\\b|\\bGreg Abel\\b|\\bBRK\\.?[AB]\\b",
+ "LLY": "\\bEli Lilly\\b|\\bLilly(?:'s| stock| shares)|\\bLLY\\b",
+ "WMT": "\\bWalmart\\b|(?:NYSE|NASDAQ): ?WMT\\b|\\$WMT\\b|\\(WMT\\)",
+ "JPM": "\\bJ\\.?\\s?P\\.? ?Morgan\\b|\\bJamie Dimon\\b|\\bJPM\\b",
+ "V": "\\bVisa(?: Inc| stock| shares| and Mastercard|, Mastercard)|\\bMastercard(?:,| and) Visa\\b|\\bNYSE: ?V\\b",
+ "JNJ": "\\bJohnson (?:&|and|&amp;) Johnson\\b|\\bJ&J\\b|\\bJNJ\\b",
+ "XOM": "\\bExxon ?Mobil\\b|\\bExxon\\b|\\bXOM\\b",
+ "CAT": "\\bCaterpillar(?:'s| Inc| stock| shares)|\\bNYSE: ?CAT\\b",
+ "ABBV": "\\bAbbVie\\b|\\bABBV\\b",
+ "COST": "\\bCostco\\b",
+ "GE": "\\bGE Aerospace\\b|\\bGeneral Electric\\b|\\bNYSE: ?GE\\b",
+ "HD": "\\bHome Depot\\b",
+ "KO": "\\bCoca-Cola\\b|\\bNYSE: ?KO\\b"
+}

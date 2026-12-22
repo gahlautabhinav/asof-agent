@@ -1,0 +1,21 @@
+rank,ticker,name,sector,market_cap_usd
+1,NVDA,NVIDIA,Information Technology,4846379859968
+2,GOOG,Alphabet (Google),Communication Services,4311534796800
+3,AAPL,Apple,Information Technology,4249933053952
+4,MSFT,Microsoft,Information Technology,2770954616832
+5,AMZN,Amazon,Consumer Discretionary,2563849584640
+6,TSLA,Tesla,Consumer Discretionary,1579657461760
+7,META,Meta Platforms (Facebook),Communication Services,1429868380160
+8,BRK-B,Berkshire Hathaway,Financials,1079268081664
+9,LLY,Eli Lilly,Health Care,1069581402112
+10,WMT,Walmart,Consumer Staples,901332074496
+11,JPM,JPMorgan Chase,Financials,877084409856
+12,V,Visa,Financials,652469272576
+13,JNJ,Johnson & Johnson,Health Care,611360899072
+14,XOM,Exxon Mobil,Energy,566697197568
+15,CAT,Caterpillar,Industrials,490484400128
+16,ABBV,AbbVie,Health Care,444595732480
+17,COST,Costco,Consumer Staples,414861099008
+18,GE,General Electric,Industrials,390484197376
+19,HD,Home Depot,Consumer Discretionary,351663095808
+20,KO,Coca-Cola,Consumer Staples,349662740480
