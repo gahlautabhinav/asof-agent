@@ -1,0 +1,16 @@
+{
+ "stock_days": 2420,
+ "c_equals_u": 1797,
+ "u_more": 429,
+ "u_fewer": 194,
+ "with_late_story": 2079,
+ "gateway": {
+  "price: served": 24200,
+  "story: both times after simulated time": 47366,
+  "story: event_time after simulated time": 293,
+  "story: first_seen_time after simulated time": 9869,
+  "story: repeated title": 81738,
+  "story: served": 126446
+ },
+ "planned_calls": 1936
+}
