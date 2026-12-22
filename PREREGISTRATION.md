@@ -159,3 +159,9 @@ The calculation treats each stock-day as a single forecast per arm. The study av
 - A story whose article time has no timezone is now refused; the registered code would have stopped with an error. All 31,138 stories downloaded so far have one.
 - The script's built-in self-check is now a set of tests in `tests/test_prompt_path.py`.
 - The selection rules, seeds, layout and prompts are unchanged. Tests compare the split and the final prompts with the registered code on 300 random cases per run, the registered example prompts are reproduced exactly, and the 13 pilot prompts made before this change rebuild to the same hashes.
+
+**2026-12-22, amendment 2: details the registration left open, fixed before any study run.**
+- **Flat stocks:** a stock whose open equals its close has no outcome to state, so arm O shows it as arm C does. The registered exclusion already drops it from every arm's score.
+- **Previous-direction baseline:** the first study session uses 2026-06-30. Stock-days whose previous session was flat are left out of this baseline only.
+- **CLI version:** the run stops if Claude Code is not 2.1.355, so a version change needs an amendment first.
+- **Seen since registration:** Tiingo prices for 2026-06-01 to 2026-12-21 were downloaded and checked for gaps and splits by script (none found). One summary number was printed from study outcomes: 7 of 2,420 stock-days are flat. No price, direction or accuracy was looked at.

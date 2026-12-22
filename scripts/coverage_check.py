@@ -15,6 +15,7 @@ import time
 import urllib.error
 import urllib.request
 import zlib
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -37,11 +38,11 @@ def fetch(minute):
             break
         except urllib.error.HTTPError as e:
             if e.code == 404:
-                return True, []
+                return "missing", []
         except (OSError, EOFError, http.client.HTTPException, zlib.error):
             time.sleep(2 ** attempt)
     else:
-        return False, []
+        return "failed", []
     out = []
     for line in lines:
         try:
@@ -53,24 +54,37 @@ def fetch(minute):
         if hits:
             out.append({"file_time": minute.isoformat(), "date": a.get("date"), "title": title,
                         "domain": a.get("domain"), "url": a.get("url"), "tickers": hits})
-    return True, out
+    return "read", out
 
 
 def session_rows(day):
     """Matched headlines from the previous close to this session's close."""
     path = RAW / f"{day}.jsonl"
-    start, _, end = times(day)
     if not path.exists():
-        minutes = [start + dt.timedelta(minutes=i) for i in range(int((end - start).total_seconds() // 60) + 1)]
-        minutes = [m for m in minutes if m.minute % 15 in (1, 2, 3)]
-        with ThreadPoolExecutor(12) as pool:
-            results = list(pool.map(fetch, minutes))
-        failed = sum(not ok for ok, _ in results)
-        if failed:
-            raise RuntimeError(f"{day}: {failed} files failed; not saved")
+        rows, _ = download(day)
         RAW.mkdir(parents=True, exist_ok=True)
-        path.write_text("".join(json.dumps(r) + "\n" for _, rows in results for r in rows), encoding="utf-8")
+        path.write_text(rows, encoding="utf-8")
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def download(day):
+    """Fetch one session's list files; return the matched rows as text and the file counts."""
+    start, _, end = times(day)
+    minutes = [start + dt.timedelta(minutes=i) for i in range(int((end - start).total_seconds() // 60) + 1)]
+    minutes = [m for m in minutes if m.minute % 15 in (1, 2, 3)]
+    with ThreadPoolExecutor(12) as pool:
+        results = list(pool.map(fetch, minutes))
+    count = Counter(status for status, _ in results)
+    if count["failed"]:
+        raise RuntimeError(f"{day}: {count['failed']} files failed; not saved")
+    # GDELT publishes about two files per quarter hour, so only a quarter hour with none is a gap in the news.
+    quarters = {}
+    for m, (status, _) in zip(minutes, results):
+        q = m.replace(minute=m.minute // 15 * 15)
+        quarters[q] = quarters.get(q, False) or status == "read"
+    return "".join(json.dumps(r) + "\n" for _, rows in results for r in rows), {
+        "files_read": count["read"], "files_missing": count["missing"],
+        "quarter_hours": len(quarters), "quarter_hours_without_files": sum(not ok for ok in quarters.values())}
 
 
 def main():

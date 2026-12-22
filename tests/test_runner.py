@@ -52,3 +52,10 @@ def test_validity():
     twice = {"forecasts": GOOD["forecasts"] + GOOD["forecasts"][:1] + [{"ticker": "Z", "direction": "UP"}]}
     assert set(runner.valid_forecasts(twice, T)) == {"B"}
     assert runner.valid_forecasts(None, T) == {} == runner.valid_forecasts({"forecasts": None}, T)
+
+
+def test_an_invalid_answer_is_replaced_once_even_across_a_pause(ask):
+    with pytest.raises(runner.Paused):
+        ask([SHORT, None, None, None])
+    record = ask([SHORT])
+    assert len(record["forecasts"]) == 1 and record["invalid_first_answer"] and cli.calls_used("test") == 5

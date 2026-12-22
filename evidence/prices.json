@@ -1,0 +1,147 @@
+{
+ "source": "Tiingo end-of-day",
+ "start": "2026-06-01",
+ "end": "2026-12-21",
+ "files": [
+  {
+   "ticker": "NVDA",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "f9b8aa6a5124b2f2d47448ec8ebf0d556c3043be2887fd0ae0209a2be3603e44"
+  },
+  {
+   "ticker": "GOOG",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "c0fa3f83ff79eda6ab9fcd9acba792542bc6c929f3f6f505af27d794695b464e"
+  },
+  {
+   "ticker": "AAPL",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "d0c8c8494dc5f22f33ba1ce789c5e1e96788387702d24130d9740b96b6c24817"
+  },
+  {
+   "ticker": "MSFT",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "590ca75683ff78c71e0d72bfa69dee1bcc7cf675f8efbf7e821737d470274732"
+  },
+  {
+   "ticker": "AMZN",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "3a2fdae2ab1d21cb76cd1a68397088ed56a0ac25e9574fa7acd5db1f5cb7942f"
+  },
+  {
+   "ticker": "TSLA",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "ab78ea8fdefc27a09a58d48b24c4da20a950ba15908f39531cfab8c73c283332"
+  },
+  {
+   "ticker": "META",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "110036a8f5ff775cf32bd910f176312fc7067654333ca28b5cdc9f35df515fce"
+  },
+  {
+   "ticker": "BRK-B",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "0137831185d8e4d24eeaaf10f40c8b565762fef1663eb7d73210d31db99a6115"
+  },
+  {
+   "ticker": "LLY",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "bb702a89be3c7a1e67689a50e5199113c643ea60922be0f43d1e66c5be365880"
+  },
+  {
+   "ticker": "WMT",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "e84160c3b465ecb5412b36bee0c1411b60e3a6f4df0fced60994bb556abe21c2"
+  },
+  {
+   "ticker": "JPM",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "a7a99eb3e4b4ab004153ccd3e3bae61fc36410ccde6e294efa6862b6800dcccb"
+  },
+  {
+   "ticker": "V",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "17d7e931155a9c4a97979297dd4293114b080808c88d58149c3c40c3322f93c8"
+  },
+  {
+   "ticker": "JNJ",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "b53d6a386e5577faca86eb3b79a57c039deda53a9cd37e78812d67e8a618a791"
+  },
+  {
+   "ticker": "XOM",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "686527a24aec42ec95956ad78884956f264ad873c99151c95f4e2a16d71f84a9"
+  },
+  {
+   "ticker": "CAT",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "990f735dc0d75bd5dc3b00ad33e613541c9e9882bc6f02700bc7696303ca6bf6"
+  },
+  {
+   "ticker": "ABBV",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "7b229f633f4b37c168d44be65984c70cb1cf96a8337ed57a5a9394a068a10340"
+  },
+  {
+   "ticker": "COST",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "41f218fe618cc1dcb1e92ad9fc4bf4aaf17cc132f8429ecda660308027ec91b2"
+  },
+  {
+   "ticker": "GE",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "8a721c7ee2a7b72e73b5317d694e199dbf1b0b5ef472b33a012ec6999be4e8e3"
+  },
+  {
+   "ticker": "HD",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "b81efdc60136b40808e311cab1e1d98955fa145d786ed7d9557ee1206ac7f2a4"
+  },
+  {
+   "ticker": "KO",
+   "sessions": 142,
+   "split_dates": [],
+   "problems": [],
+   "sha256": "d65753037f2bffe3f20f48433a447e80d6bc5fc1fdef4c70ea14ec9cd603f4d2"
+  }
+ ]
+}

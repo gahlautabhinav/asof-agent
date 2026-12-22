@@ -56,7 +56,9 @@ def ask(out_dir, budget, cap, label, system, schema, prompt, model, tickers, raw
         if record["prompt_sha256"] != digest:
             raise RuntimeError(f"{path.name} was made from a different prompt or settings")
         return record
-    invalid = unanswered = 0
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    marker = raw_dir / f"{path.stem}.invalid"  # survives a pause, so an invalid answer is replaced only once
+    invalid, unanswered = marker.exists(), 0
     while True:
         answered, answer, meta = attempt(budget, cap, label, system, schema, prompt, model, raw_dir)
         if not answered:
@@ -68,10 +70,11 @@ def ask(out_dir, budget, cap, label, system, schema, prompt, model, tickers, raw
         unanswered = 0
         forecasts = valid_forecasts(answer, tickers)
         if len(forecasts) < len(tickers) and not invalid:
-            invalid = 1
+            invalid = True
+            marker.touch()
             continue
         break
-    record = {"label": label, "model": model, "prompt_sha256": digest, "invalid_first_answer": bool(invalid),
+    record = {"label": label, "model": model, "prompt_sha256": digest, "invalid_first_answer": invalid,
               "forecasts": forecasts, **meta}
     out_dir.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8", newline="\n")
