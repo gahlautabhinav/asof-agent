@@ -1,6 +1,6 @@
 # Preregistration
 
-**Status: DRAFT, not yet approved or tagged.** Drafted 2026-12-22. Once tagged `preregistration`, changes are made only as dated entries under "Amendments".
+Registered 2026-12-22 under the git tag `preregistration`. Changes after the tag are made only as dated entries under "Amendments".
 
 ## 1. Question
 
