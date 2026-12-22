@@ -1,13 +1,14 @@
 """Build every study prompt from real data through the gateway, and make the registered calls in order.
 
 `--check` builds all prompts and logs story counts without calling a model.
-`--dry-run` makes two calls on a June session outside the study.
+`--dry-run` makes three calls on a June session outside the study.
 `--run` makes the calls. It needs Abhinav's explicit yes, resumes where it stopped and never scores anything.
 """
 import csv
+import hashlib
 import json
+import os
 import random
-import subprocess
 import sys
 from collections import Counter
 
@@ -22,7 +23,7 @@ from leaks import outcome
 from sessions import CAL, times
 
 CAP = 2100
-CLI_VERSION = "2.1.355"  # the registered checks used this one; changing it needs an amendment
+CLI_VERSIONS = {"2.1.355"}  # the registered checks used this one; add another only with an amendment
 HAIKU, SONNET = "claude-haiku-5-5", "claude-sonnet-5-5"
 SESSIONS = [d.strftime("%Y-%m-%d") for d in CAL.sessions_in_range(cov.START, cov.END)]
 RESULTS = cli.ROOT / "results/study"
@@ -72,6 +73,43 @@ def split_adjusted(records):
     return out[::-1]
 
 
+def verify_inputs(with_counts=True):
+    """Stop unless every input is complete and identical to the copy logged in evidence/."""
+    log = json.loads((cli.ROOT / "evidence/headlines.json").read_text(encoding="utf-8"))
+    bad = [d for d in SESSIONS if d not in log or not (cov.RAW / f"{d}.jsonl").exists()
+           or log[d].get("same_as_first_download") is False or log[d]["sha256"] != hashlib.sha256(
+               (cov.RAW / f"{d}.jsonl").read_text(encoding="utf-8").encode()).hexdigest()]
+    for f in json.loads((cli.ROOT / "evidence/prices.json").read_text(encoding="utf-8"))["files"]:
+        path = cli.ROOT / f"data/raw/prices/{f['ticker']}.json"
+        if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != f["sha256"] or f["problems"]:
+            bad.append(f"prices {f['ticker']}")
+    if with_counts:
+        path = cli.ROOT / "evidence/story_counts.csv"
+        rows = csv.DictReader(path.read_text(encoding="utf-8").splitlines()) if path.exists() else []
+        if [(r["session"], r["ticker"]) for r in rows] != [(d, t) for d in SESSIONS for t, _ in universe()]:
+            bad.append("story_counts.csv")
+    if bad:
+        raise SystemExit(f"{len(bad)} inputs are missing or changed: {', '.join(bad[:5])}")
+
+
+def single_run():
+    """Hold a lock until this process ends, so two runs cannot make the same calls."""
+    path = cli.ROOT / "data/raw/study.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lock = path.open("a")
+    try:
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        raise SystemExit("another study run is already going") from None
+    return lock
+
+
 def build(session, arms, prices):
     """Return prompts per arm, the audit log and the log of what each arm showed."""
     clean, late, gate = stories.split(cov.session_rows(session), session)
@@ -100,6 +138,7 @@ def settings(session):
 
 
 def check():
+    verify_inputs(with_counts=False)
     prices, rows, reasons = price_records(), [], Counter()
     for session in SESSIONS:
         prompts, audit, shown = build(session, "NCUTO", prices)
@@ -126,7 +165,7 @@ def dry_run():
     prompts, audit, shown = build(session, "NCUTO", prices)
     write_log(cli.ROOT / f"data/raw/audit/{session}_dry_run.jsonl", audit)
     write_log(cli.ROOT / f"data/raw/audit/{session}_dry_run_shown.jsonl", shown)
-    for arm in "UO":
+    for arm in "UOT":
         record = runner.ask(cli.ROOT / "evidence/pilot", "p0_pilot", 60, f"dry-run {session} haiku {arm}", *settings(session),
                             prompts[arm], HAIKU, [t for t, _ in universe()], cli.ROOT / "data/raw/study")
         print(arm, f"{record['ms'] / 1000:.1f}s valid {len(record['forecasts'])}/20 CLI {record['cli_version']}", flush=True)
@@ -134,10 +173,8 @@ def dry_run():
 
 def run():
     keep_awake()
-    installed = subprocess.run([cli.shutil.which("claude"), "--version"], capture_output=True, text=True, timeout=60).stdout.split()
-    if installed[:1] != [CLI_VERSION]:
-        print(f"stopped: Claude Code is {installed[:1]}, not {CLI_VERSION}. Log an amendment before continuing.")
-        return 1
+    lock = single_run()  # noqa: F841 - released when the process ends
+    verify_inputs()
     prices, tickers, cache = price_records(), [t for t, _ in universe()], {}
     for model, repeat, session, arm in plan():
         name = label(model, repeat, session, arm)
@@ -145,12 +182,15 @@ def run():
             cache = {session: build(session, "NCUTO", prices)[0]}  # keep only the current session
         try:
             record = runner.ask(RESULTS, "study", CAP, name, *settings(session), cache[session][arm], model, tickers,
-                                cli.ROOT / "data/raw/study")
+                                cli.ROOT / "data/raw/study", CLI_VERSIONS)
         except runner.Paused:
             print(f"paused at {name}: 3 calls in a row got no answer. Run again to resume.")
             return 1
-        if record["cli_version"] != CLI_VERSION:
-            print(f"stopped at {name}: Claude Code changed to {record['cli_version']}. Log an amendment before continuing.")
+        except runner.VersionChanged as e:
+            print(f"stopped at {name}: Claude Code is now {e}. Log an amendment before continuing.")
+            return 1
+        except cli.CapReached as e:
+            print(f"stopped at {name}: {e}")
             return 1
         print(name, f"{record['ms'] / 1000:.1f}s valid {len(record['forecasts'])}/20 used {cli.calls_used('study')}/{CAP}", flush=True)
     print("all planned calls finished")

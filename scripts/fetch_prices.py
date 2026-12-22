@@ -11,6 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from claude_cli import write_atomic
 from sessions import CAL
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,7 +56,7 @@ def main():
     for t in tickers:
         path = RAW / f"{t}.json"
         if not path.exists():
-            path.write_text(json.dumps(download(t, START, END)), encoding="utf-8")
+            write_atomic(path, json.dumps(download(t, START, END)))
         rows = json.loads(path.read_text(encoding="utf-8"))
         found = problems(rows, expected)
         bad += bool(found)

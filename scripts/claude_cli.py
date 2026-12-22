@@ -16,6 +16,28 @@ ENV = {"CLAUDE_CODE_DISABLE_ATTACHMENTS": "1", "CLAUDE_CODE_DISABLE_CLAUDE_MDS":
        "DISABLE_AUTOUPDATER": "1"}
 
 
+class CapReached(RuntimeError):
+    """The registered number of calls has been used."""
+
+
+def write_atomic(path, text):
+    """Write a file completely or not at all, so a crash never leaves half a file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(path.name + ".part")
+    part.write_text(text, encoding="utf-8", newline="\n")
+    os.replace(part, path)
+
+
+def clean_env():
+    """The parent's variables without any Claude or Anthropic setting, so the launching shell cannot change a call."""
+    return {k: v for k, v in os.environ.items() if not k.upper().startswith(("CLAUDE", "ANTHROPIC"))}
+
+
+def installed_version():
+    out = subprocess.run([shutil.which("claude"), "--version"], capture_output=True, text=True, timeout=60).stdout.split()
+    return out[0] if out else "unknown"
+
+
 def command(system, schema, model="claude-haiku-5-5"):
     return [shutil.which("claude"), "-p", "--model", model, "--effort", "medium", "--tools", "",
             "--strict-mcp-config", "--setting-sources", "", "--safe-mode",
@@ -28,7 +50,7 @@ def run(system, schema, message, model="claude-haiku-5-5", extra_env=None, timeo
     with tempfile.TemporaryDirectory() as empty:
         return subprocess.run(command(system, schema, model), input=message, capture_output=True,
                               text=True, encoding="utf-8", cwd=empty, timeout=timeout,
-                              env={**os.environ, **ENV, **(extra_env or {})})
+                              env={**clean_env(), **ENV, **(extra_env or {})})
 
 
 def calls_used(budget):
@@ -41,7 +63,7 @@ def calls_used(budget):
 def counted_run(budget, cap, label, *args, **kwargs):
     """Record the attempt before it starts, so a crash still counts against the cap."""
     if calls_used(budget) >= cap:
-        raise RuntimeError(f"call cap reached: {budget} {cap}")
+        raise CapReached(f"call cap reached: {budget} {cap}")
     new = not LEDGER.exists()
     with LEDGER.open("a", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
@@ -51,9 +73,19 @@ def counted_run(budget, cap, label, *args, **kwargs):
     return run(*args, **kwargs)
 
 
+def events(stdout):
+    """The JSON lines that are complete; a killed process can leave a cut-off last line."""
+    out = []
+    for line in stdout.splitlines():
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            pass
+    return [e for e in out if isinstance(e, dict)]
+
+
 def result_event(stdout):
-    events = [json.loads(line) for line in stdout.splitlines() if line.startswith("{")]
-    return next((e for e in reversed(events) if e.get("type") == "result"), None)
+    return next((e for e in reversed(events(stdout)) if e.get("type") == "result"), None)
 
 
 def redact(text):

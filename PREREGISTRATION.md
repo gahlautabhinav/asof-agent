@@ -165,3 +165,11 @@ The calculation treats each stock-day as a single forecast per arm. The study av
 - **Previous-direction baseline:** the first study session uses 2026-06-30. Stock-days whose previous session was flat are left out of this baseline only.
 - **CLI version:** the run stops if Claude Code is not 2.1.355, so a version change needs an amendment first.
 - **Seen since registration:** Tiingo prices for 2026-06-01 to 2026-12-21 were downloaded and checked for gaps and splits by script (none found). One summary number was printed from study outcomes: 7 of 2,420 stock-days are flat. No price, direction or accuracy was looked at.
+
+**2026-12-22, amendment 3: run control and reporting, from a code review before any study run.**
+- **Unusable structured output:** if the CLI reports that the model never matched the answer format, that is an invalid answer (one new call), not a missing one. A reply in which the requested model did not take part counts as no answer.
+- **CLI version:** the installed version is checked before every attempt. An answer from a version not yet listed in an amendment is thrown away unread and counts toward the cap. After an amendment the run resumes, and earlier answers stay valid.
+- **Environment:** Claude and Anthropic variables from the launching shell are removed before each call. The pilot calls before this amendment inherited them.
+- **Inputs:** the run and the analysis stop unless all headline and price files match the checksums in `evidence/`.
+- **Reporting:** if arm O fails its gate, the analysis prints nothing else. The 5% missing rule is applied to the two arms in each comparison.
+- **Confidence (exploratory):** for each arm, the mean stated confidence overall, when right and when wrong, without tests. Flat stock-days are dropped.

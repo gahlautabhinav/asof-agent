@@ -12,6 +12,10 @@ class Paused(RuntimeError):
     """Three calls in a row got no answer; resume later."""
 
 
+class VersionChanged(RuntimeError):
+    """Claude Code is not a version the preregistration allows."""
+
+
 def valid_forecasts(answer, tickers):
     """Tickers that appear exactly once with UP or DOWN. Unknown tickers are ignored."""
     rows = answer.get("forecasts") if isinstance(answer, dict) else None
@@ -38,28 +42,37 @@ def attempt(budget, cap, label, system, schema, prompt, model, raw_dir):
         return False, None, {"problem": "timeout"}
     (raw_dir / f"{label.replace(' ', '_')}_{number}.jsonl").write_text(res.stdout, encoding="utf-8")
     event = cli.result_event(res.stdout)
-    if res.returncode or not event or event.get("is_error"):
-        return False, None, {"problem": f"exit {res.returncode}, {(event or {}).get('subtype')}"}
-    init = next((json.loads(x) for x in res.stdout.splitlines() if '"subtype":"init"' in x), {})
-    return True, event.get("structured_output"), {
+    subtype, models = (event or {}).get("subtype"), sorted((event or {}).get("modelUsage") or {})
+    # The model answered but never matched the schema: an invalid answer, although the CLI reports an error.
+    unparsed = subtype == "error_max_structured_output_retries"
+    if not event or not unparsed and (res.returncode or event.get("is_error")) or models != [model]:
+        return False, None, {"problem": f"exit {res.returncode}, {subtype}, models {models}"}
+    init = next((e for e in cli.events(res.stdout) if e.get("subtype") == "init"), {})
+    return True, None if unparsed else event.get("structured_output"), {
         "ms": event.get("duration_ms"), "turns": event.get("num_turns"), "usage": event.get("usage"),
         "list_price_usd": event.get("total_cost_usd"), "cli_version": init.get("claude_code_version"),
-        "models": sorted(event.get("modelUsage") or {})}
+        "models": models, "env": cli.ENV}
 
 
-def ask(out_dir, budget, cap, label, system, schema, prompt, model, tickers, raw_dir):
-    """Return the stored record for this call, making the call only if it is not stored yet."""
+def ask(out_dir, budget, cap, label, system, schema, prompt, model, tickers, raw_dir, versions=None):
+    """Return the stored record for this call, making the call only if it is not stored yet.
+
+    With `versions`, the installed CLI is checked before every attempt and an answer from any other version is
+    thrown away unread.
+    """
     digest = hashlib.sha256(json.dumps([model, system, schema, prompt, cli.command("", {}, "")[1:]]).encode()).hexdigest()
     path = record_path(out_dir, label)
     if path.exists():
         record = json.loads(path.read_text(encoding="utf-8"))
-        if record["prompt_sha256"] != digest:
+        if record["prompt_sha256"] != digest or record.get("env", cli.ENV) != cli.ENV:
             raise RuntimeError(f"{path.name} was made from a different prompt or settings")
         return record
     raw_dir.mkdir(parents=True, exist_ok=True)
     marker = raw_dir / f"{path.stem}.invalid"  # survives a pause, so an invalid answer is replaced only once
     invalid, unanswered = marker.exists(), 0
     while True:
+        if versions and (found := cli.installed_version()) not in versions:
+            raise VersionChanged(found)
         answered, answer, meta = attempt(budget, cap, label, system, schema, prompt, model, raw_dir)
         if not answered:
             unanswered += 1
@@ -67,6 +80,8 @@ def ask(out_dir, budget, cap, label, system, schema, prompt, model, tickers, raw
             if unanswered == PAUSE_AFTER:
                 raise Paused(label)
             continue
+        if versions and meta["cli_version"] not in versions:
+            raise VersionChanged(meta["cli_version"])
         unanswered = 0
         forecasts = valid_forecasts(answer, tickers)
         if len(forecasts) < len(tickers) and not invalid:
@@ -76,6 +91,5 @@ def ask(out_dir, budget, cap, label, system, schema, prompt, model, tickers, raw
         break
     record = {"label": label, "model": model, "prompt_sha256": digest, "invalid_first_answer": invalid,
               "forecasts": forecasts, **meta}
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8", newline="\n")
+    cli.write_atomic(path, json.dumps(record, indent=1) + "\n")
     return record

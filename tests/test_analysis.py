@@ -31,15 +31,16 @@ def run(accuracy, **kw):
 
 def test_known_effect_is_found_and_no_effect_is_not():
     r = run({"N": 0.5, "C": 0.5, "U": 0.6, "T": 0.6, "O": 1.0})
-    p = r["primary U-C"]
+    p = r["U-C"]
     assert 0.07 < p["estimate"] < 0.13 and p["low"] > 0 and p["p"] < 0.001 and p["stock_days"] == len(KEYS)
     assert r["secondary"]["T-U"]["low"] < 0 < r["secondary"]["T-U"]["high"]
     assert r["secondary"]["U-C, late-story stock-days"]["stock_days"] == len(DAYS) * 19
-    assert r["harness_gate_passed"] and r["reliable"]
+    assert r["harness_gate_passed"] and p["reliable"]
 
 
 def test_harness_gate_fails_when_arm_o_is_weak():
-    assert not run({"N": 0.5, "C": 0.5, "U": 0.5, "T": 0.5, "O": 0.9})["harness_gate_passed"]
+    r = run({"N": 0.5, "C": 0.5, "U": 0.5, "T": 0.5, "O": 0.9})
+    assert not r["harness_gate_passed"] and "U-C" not in r and set(r["accuracy"]) == {"O"}
 
 
 def test_interval_covers_zero_about_95_percent_of_the_time_with_day_shocks():
@@ -80,7 +81,8 @@ def test_missing_share():
     for k in KEYS[:200]:
         del f["U"][0][k], f["U"][1][k]
     r = analysis.analyse(f, o, previous_of(o), {k: (8, 8, 3) for k in KEYS}, {a: 3 * len(KEYS) for a in f})
-    assert r["missing_share"]["U"] == pytest.approx(400 / 7200) and not r["reliable"]
+    assert r["missing_share"]["U"] == pytest.approx(400 / 7200) and not r["U-C"]["reliable"] and not r["secondary"]["T-U"]["reliable"]
+    assert r["secondary"]["T-C"]["reliable"] and r["descriptive"]["C-N"]["reliable"]
 
 
 def test_baselines_and_a_model_without_arms_n_and_o():
@@ -89,3 +91,15 @@ def test_baselines_and_a_model_without_arms_n_and_o():
     assert r["baseline_accuracy"]["previous direction"] == 1.0 and r["baseline_accuracy"]["random guess"] == 0.5
     assert 0.45 < r["baseline_accuracy"]["always UP"] < 0.55
     assert r["descriptive"]["C-previous direction"]["high"] < -0.4
+
+
+def test_exact_zero_draws_count_on_both_sides():
+    values = {(d, t): (1 if i % 2 else -1) * (1 / 3 if t == "T0" else 2 / 3) for i, d in enumerate(DAYS[:4]) for t in ("T0", "T1")}
+    ints = {k: round(v * 3) for k, v in values.items()}
+    assert analysis.day_bootstrap(values, DAYS[:4])["p"] == analysis.day_bootstrap(ints, DAYS[:4])["p"]
+
+
+def test_confidence():
+    outcomes = {("d", "A"): "UP", ("d", "B"): "DOWN", ("d", "C"): "FLAT", ("d", "D"): "UP"}
+    f = {1: {("d", "A"): ("UP", 0.8), ("d", "B"): ("UP", 0.6), ("d", "C"): ("UP", 0.9), ("d", "D"): ("UP", None)}}
+    assert analysis.confidence(f, outcomes) == {"forecasts": 2, "mean": pytest.approx(0.7), "when right": 0.8, "when wrong": 0.6}

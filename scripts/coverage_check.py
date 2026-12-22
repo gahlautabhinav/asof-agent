@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import stories
+from claude_cli import write_atomic
 from sessions import CAL, times
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -62,8 +63,7 @@ def session_rows(day):
     path = RAW / f"{day}.jsonl"
     if not path.exists():
         rows, _ = download(day)
-        RAW.mkdir(parents=True, exist_ok=True)
-        path.write_text(rows, encoding="utf-8")
+        write_atomic(path, rows)
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 

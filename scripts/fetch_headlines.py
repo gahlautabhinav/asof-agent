@@ -8,6 +8,7 @@ import json
 import sys
 
 import coverage_check as cov
+from claude_cli import write_atomic
 from sessions import CAL
 
 
@@ -31,10 +32,10 @@ def main():
         if path.exists():
             counts["same_as_first_download"] = path.read_text(encoding="utf-8") == text
         else:
-            path.write_text(text, encoding="utf-8", newline="\n")
+            write_atomic(path, text)
         saved = path.read_text(encoding="utf-8")
         log[day] = {**counts, "rows": saved.count("\n"), "sha256": hashlib.sha256(saved.encode()).hexdigest()}
-        log_path.write_text(json.dumps(dict(sorted(log.items())), indent=1) + "\n", encoding="utf-8", newline="\n")
+        write_atomic(log_path, json.dumps(dict(sorted(log.items())), indent=1) + "\n")
         print(i, day, log[day]["rows"], counts, flush=True)
     print("done", len(log), "of", len(days))
 

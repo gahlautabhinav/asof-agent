@@ -25,7 +25,7 @@ def day_bootstrap(values, days, draws=DRAWS, seed=SEED):
         count[index[day]] += 1
     weights = np.random.default_rng(seed).multinomial(len(order), [1 / len(order)] * len(order), size=draws)
     n = weights @ count
-    means = (weights @ total)[n > 0] / n[n > 0]
+    means = np.round((weights @ total)[n > 0] / n[n > 0], 12)  # an exact zero must count on both sides
     low, high = np.percentile(means, [2.5, 97.5])
     tail = min(1 + (means <= 0).sum(), 1 + (means >= 0).sum())
     return {"estimate": total.sum() / count.sum(), "low": low, "high": high,
@@ -58,6 +58,20 @@ def difference(a, b, keep=lambda k: True):
     return {k: a[k] - b[k] for k in a if k in b and keep(k)}
 
 
+def confidence(forecasts, outcomes):
+    """Exploratory: the model's mean stated confidence, overall and when right or wrong. Flat stock-days are dropped.
+
+    `forecasts` maps repeat -> (day, ticker) -> (direction, confidence).
+    """
+    rows = [(c, d == outcomes[k]) for f in forecasts.values() for k, (d, c) in f.items()
+            if outcomes.get(k) in ("UP", "DOWN") and isinstance(c, (int, float)) and 0.5 <= c <= 1]
+
+    def mean(values):
+        return float(np.mean(values)) if values else None
+    return {"forecasts": len(rows), "mean": mean([c for c, _ in rows]), "when right": mean([c for c, ok in rows if ok]),
+            "when wrong": mean([c for c, ok in rows if not ok])}
+
+
 def analyse(forecasts, outcomes, previous, counts, planned):
     """Score one model.
 
@@ -69,8 +83,12 @@ def analyse(forecasts, outcomes, previous, counts, planned):
     s = {arm: score(f, outcomes) for arm, f in forecasts.items()}
     missing = {arm: 1 - sum(len(r) for r in f.values()) / planned[arm] for arm, f in forecasts.items()}
 
+    gate = float(np.mean(list(s["O"].values()))) if "O" in s else None
+    if gate is not None and gate < 0.95:
+        return {"harness_gate_passed": False, "accuracy": {"O": gate}, "missing_share": missing}  # nothing else counts
+
     def compare(a, b, keep=lambda k: True):
-        return day_bootstrap(difference(s[a], s[b], keep), days)
+        return {**day_bootstrap(difference(s[a], s[b], keep), days), "reliable": max(missing[a], missing[b]) <= 0.05}
 
     secondary = {"U-C, late-story stock-days": compare("U", "C", lambda k: counts[k][2] > 0),
                  "T-C": compare("T", "C"), "T-U": compare("T", "U")}
@@ -80,7 +98,7 @@ def analyse(forecasts, outcomes, previous, counts, planned):
     baselines = {"always UP": {k: float(v == "UP") for k, v in decided.items()},
                  "previous direction": {k: float(previous[k] == v) for k, v in decided.items() if previous.get(k) in ("UP", "DOWN")},
                  "random guess": {k: 0.5 for k in decided}}
-    descriptive = {f"C-{name}": day_bootstrap(difference(s["C"], b), days) for name, b in baselines.items()}
+    descriptive = {f"C-{name}": {**day_bootstrap(difference(s["C"], b), days), "reliable": missing["C"] <= 0.05} for name, b in baselines.items()}
     descriptive["U-C, equal story counts"] = compare("U", "C", lambda k: counts[k][0] == counts[k][1])
     if "N" in s:
         descriptive["C-N"] = compare("C", "N")
@@ -88,11 +106,11 @@ def analyse(forecasts, outcomes, previous, counts, planned):
            "accuracy_by_repeat": {arm: {r: float(np.mean(list(score({r: x}, outcomes).values()))) for r, x in f.items()}
                                   for arm, f in forecasts.items()},
            "baseline_accuracy": {name: float(np.mean(list(b.values()))) for name, b in baselines.items()},
-           "missing_share": missing, "reliable": max(missing.values()) <= 0.05,
+           "missing_share": missing,
            "stock_days": len(outcomes), "flat_stock_days_dropped": len(outcomes) - len(decided),
-           "primary U-C": compare("U", "C"), "secondary": secondary, "descriptive": descriptive}
-    if "O" in s:
-        out["harness_gate_passed"] = out["accuracy"]["O"] >= 0.95
+           "U-C": compare("U", "C"), "secondary": secondary, "descriptive": descriptive}
+    if gate is not None:
+        out["harness_gate_passed"] = True
     return out
 
 
@@ -103,16 +121,18 @@ def direction(bar, session):
 
 def load():
     """Read stored answers. Raises unless every planned call is present."""
+    study.verify_inputs()
     plan = list(study.plan())
     paths = {p: study.runner.record_path(study.RESULTS, study.label(*p)) for p in plan}
     absent = sum(not path.exists() for path in paths.values())
     if absent:
         raise SystemExit(f"{absent} of {len(plan)} planned calls are not finished; nothing is scored before that")
-    forecasts, planned = {}, {}
+    forecasts, stated, planned = {}, {}, {}
     for (model, repeat, session, arm), path in paths.items():
         record = json.loads(path.read_text(encoding="utf-8"))
-        forecasts.setdefault(model, {}).setdefault(arm, {}).setdefault(repeat, {}).update(
-            {(session, t): f["direction"] for t, f in record["forecasts"].items()})
+        for t, f in record["forecasts"].items():
+            forecasts.setdefault(model, {}).setdefault(arm, {}).setdefault(repeat, {})[session, t] = f["direction"]
+            stated.setdefault(model, {}).setdefault(arm, {}).setdefault(repeat, {})[session, t] = f["direction"], f["confidence"]
         planned.setdefault(model, Counter())[arm] += len(study.universe())
     outcomes, previous = {}, {}
     for t, bars in study.price_records().items():
@@ -123,13 +143,18 @@ def load():
     with (study.cli.ROOT / "evidence/story_counts.csv").open(encoding="utf-8") as f:
         counts = {(r["session"], r["ticker"]): (int(r["c_stories"]), int(r["u_stories"]), int(r["late_stories"]))
                   for r in csv.DictReader(f)}
-    return forecasts, outcomes, previous, counts, planned
+    return forecasts, stated, outcomes, previous, counts, planned
 
 
 def main():
-    forecasts, outcomes, previous, counts, planned = load()
-    results = {model: analyse(f, outcomes, previous, counts, planned[model]) for model, f in forecasts.items()}
-    (study.cli.ROOT / "results/analysis.json").write_text(json.dumps(results, indent=1) + "\n", encoding="utf-8", newline="\n")
+    forecasts, stated, outcomes, previous, counts, planned = load()
+    results = {}
+    for model, role in ((study.HAIKU, "primary"), (study.SONNET, "exploratory")):
+        results[model] = {"role": role, **analyse(forecasts[model], outcomes, previous, counts, planned[model])}
+        if results[model].get("harness_gate_passed") is False:
+            break  # no other result counts
+        results[model]["exploratory confidence"] = {arm: confidence(f, outcomes) for arm, f in stated[model].items()}
+    study.cli.write_atomic(study.cli.ROOT / "results/analysis.json", json.dumps(results, indent=1) + "\n")
     print(json.dumps(results, indent=1))
 
 

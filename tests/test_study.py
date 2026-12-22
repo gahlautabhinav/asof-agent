@@ -1,7 +1,8 @@
 """Call order, budget, split adjustment and the scoring lock. No model calls, no private data."""
 import datetime as dt
+import hashlib
+import json
 from collections import Counter
-from types import SimpleNamespace
 
 import analysis
 import pytest
@@ -31,6 +32,7 @@ def test_split_adjustment():
 
 def test_nothing_is_scored_before_every_call_is_done(tmp_path, monkeypatch):
     monkeypatch.setattr(study, "RESULTS", tmp_path)
+    monkeypatch.setattr(study, "verify_inputs", lambda: None)
     with pytest.raises(SystemExit, match="1936 of 1936 planned calls are not finished"):
         analysis.load()
 
@@ -63,14 +65,59 @@ def test_study_prompts(made_up):
     assert all("777.77" not in p and f"\n{session}, " not in p for p in prompts.values()), "no study-day price in any arm"
     assert prompts["O"].count("closed HIGHER") == 19, "the flat stock has no outcome line"
     assert all("Outcome:" not in prompts[a] for a in "NCUT")
-    assert all("late " not in prompts[a].split("AAPL")[0] for a in "NCO")
+    assert all("] late " not in prompts[a] for a in "NCO") and all("] late " in prompts[a] for a in "UT")
     assert all(s["late_stories"] == (3 if s["arm"] in "UT" else 0) for s in shown)
     assert Counter(s["arm"] for s in shown) == dict.fromkeys("NCUTO", 20)
     assert Counter(a["source"] for a in audit) == {"gdelt": 18, "made-up": 200}
 
 
-def test_run_stops_on_another_cli_version(monkeypatch, capsys):
+@pytest.fixture
+def ready(monkeypatch, tmp_path):
+    """A study folder with made-up inputs that pass the checks."""
+    monkeypatch.setattr(study.cli, "ROOT", tmp_path)
+    monkeypatch.setattr(study.cov, "RAW", tmp_path / "data/raw/headlines")
+    monkeypatch.setattr(study, "SESSIONS", ["2026-07-01", "2026-07-02"])
+    monkeypatch.setattr(study, "universe", lambda: [("A", "Name A")])
     monkeypatch.setattr(study, "keep_awake", lambda: None)
-    monkeypatch.setattr(study.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout="9.9.9 (Claude Code)"))
-    monkeypatch.setattr(study.runner, "ask", lambda *a, **k: pytest.fail("must not call a model"))
-    assert study.run() == 1 and "Log an amendment" in capsys.readouterr().out
+    digest = hashlib.sha256(b"{}\n").hexdigest()
+    for d in study.SESSIONS:
+        study.cli.write_atomic(tmp_path / f"data/raw/headlines/{d}.jsonl", "{}\n")
+    study.cli.write_atomic(tmp_path / "data/raw/prices/A.json", "{}\n")
+    study.cli.write_atomic(tmp_path / "evidence/headlines.json", json.dumps({d: {"sha256": digest} for d in study.SESSIONS}))
+    study.cli.write_atomic(tmp_path / "evidence/prices.json", json.dumps({"files": [{"ticker": "A", "sha256": digest, "problems": []}]}))
+    study.cli.write_atomic(tmp_path / "evidence/story_counts.csv", "session,ticker\n2026-07-01,A\n2026-07-02,A\n")
+    return tmp_path
+
+
+@pytest.mark.parametrize("path,text", [
+    ("data/raw/headlines/2026-07-02.jsonl", "{"), ("data/raw/headlines/2026-07-02.jsonl", None),
+    ("data/raw/prices/A.json", "{"), ("evidence/headlines.json", "{}"), ("evidence/story_counts.csv", "session,ticker\n2026-07-01,A\n"),
+    ("evidence/story_counts.csv", None)])
+def test_missing_or_changed_inputs_stop_the_run(ready, path, text):
+    study.verify_inputs()
+    (ready / path).unlink()
+    if text is not None:
+        (ready / path).write_text(text)
+    with pytest.raises(SystemExit, match="missing or changed"):
+        study.run()
+
+
+@pytest.mark.parametrize("error,message", [(study.runner.VersionChanged("9.9.9"), "Log an amendment"),
+                                           (study.cli.CapReached("call cap reached"), "call cap reached"),
+                                           (study.runner.Paused(), "Run again to resume")])
+def test_run_stops_cleanly(ready, monkeypatch, capsys, error, message):
+    def ask(*args):
+        assert args[-1] == study.CLI_VERSIONS
+        raise error
+    monkeypatch.setattr(study, "price_records", dict)
+    monkeypatch.setattr(study, "build", lambda *a: ({arm: "" for arm in "NCUTO"},))
+    monkeypatch.setattr(study.runner, "ask", ask)
+    assert study.run() == 1 and message in capsys.readouterr().out
+
+
+def test_two_runs_cannot_overlap(ready):
+    held = study.single_run()
+    with pytest.raises(SystemExit, match="already going"):
+        study.single_run()
+    held.close()
+    study.single_run().close()
