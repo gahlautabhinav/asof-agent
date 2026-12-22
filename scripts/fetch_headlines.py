@@ -1,5 +1,7 @@
 """Download matched headlines for every study session. Resumable; prints counts only, never titles.
 
+`fetch_headlines.py PART PARTS` downloads one share of the days, for the GitHub workflow.
+
 Sessions saved before file counts were kept are downloaded again and compared with the saved copy.
 """
 import ctypes
@@ -18,11 +20,11 @@ def keep_awake():
         ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)
 
 
-def main():
+def main(part=0, parts=1):
     keep_awake()
     log_path = cov.ROOT / "evidence/headlines.json"
     log = json.loads(log_path.read_text(encoding="utf-8")) if log_path.exists() else {}
-    days = [d.strftime("%Y-%m-%d") for d in CAL.sessions_in_range(cov.START, cov.END)]
+    days = [d.strftime("%Y-%m-%d") for d in CAL.sessions_in_range(cov.START, cov.END)][part::parts]
     cov.RAW.mkdir(parents=True, exist_ok=True)
     for i, day in enumerate(days, 1):
         path = cov.RAW / f"{day}.jsonl"
@@ -41,4 +43,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(*map(int, sys.argv[1:]))
