@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["forecasts"],
+  "properties": {
+    "forecasts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ticker", "direction", "confidence"],
+        "properties": {
+          "ticker": {"type": "string"},
+          "direction": {"type": "string", "enum": ["UP", "DOWN"]},
+          "confidence": {"type": "number", "minimum": 0.5, "maximum": 1.0}
+        }
+      }
+    }
+  }
+}

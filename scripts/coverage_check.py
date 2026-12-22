@@ -80,7 +80,7 @@ def session_rows(day):
 
 
 def split(rows, decision):
-    """Clean: listed by GDELT by the decision time. Late: both timestamps after it."""
+    """Clean: list-file time and article time both at or before the decision. Late: both after it."""
     clean, late, seen = [], [], set()
     for r in sorted(rows, key=lambda r: r["file_time"]):
         key = re.sub(r"\W+", " ", r["title"]).strip().lower()
@@ -92,9 +92,9 @@ def split(rows, decision):
             dated = dt.datetime.fromisoformat((r["date"] or "").replace("Z", "+00:00"))
         except ValueError:
             continue
-        if listed <= decision:
+        if listed <= decision and dated <= decision:
             clean.append(r)
-        elif dated > decision:
+        elif listed > decision and dated > decision:
             late.append(r)
     return clean, late
 
@@ -122,8 +122,9 @@ def main():
             for t in ALIASES:
                 hits = [r["title"][:95] for r in clean + late if t in r["tickers"]]
                 print(f"  {t} ({len(hits)}):", " | ".join(random.Random(1).sample(hits, min(4, len(hits)))))
-    if not args.days:
-        with (ROOT / "evidence/coverage.csv").open("w", encoding="utf-8", newline="") as f:
+    if not args.show:
+        name = "coverage.csv" if not args.days else f"coverage_{'_'.join(days)}.csv"
+        with (ROOT / "evidence" / name).open("w", encoding="utf-8", newline="") as f:
             w = csv.writer(f, lineterminator="\n")
             w.writerow(["session", "ticker", "clean", "late"])
             w.writerows(counts)

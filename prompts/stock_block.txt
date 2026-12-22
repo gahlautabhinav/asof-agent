@@ -1,0 +1,5 @@
+## {ticker} ({name})
+Last 10 sessions, oldest first (date, open, close):
+{prices}
+Headlines:
+{headlines}

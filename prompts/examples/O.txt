@@ -1,0 +1,42 @@
+Forecast today's session for each of these stocks. Return exactly one forecast per ticker.
+
+## AAA (Example A)
+Last 10 sessions, oldest first (date, open, close):
+2026-06-20, 102.00, 102.22
+2026-06-21, 102.10, 102.33
+2026-06-22, 102.20, 102.44
+2026-06-23, 102.30, 102.56
+2026-06-24, 102.40, 102.67
+2026-06-25, 102.50, 102.78
+2026-06-26, 102.60, 102.89
+2026-06-27, 102.70, 103.00
+2026-06-28, 102.80, 103.11
+2026-06-29, 102.90, 103.22
+Headlines:
+- [Publish Time: 2026-07-08T12:25:00+00:00] Made-up clean headline 2
+- [Publish Time: 2026-07-08T11:25:00+00:00] Made-up clean headline 4
+- [Publish Time: 2026-07-08T10:55:00+00:00] Made-up clean headline 5
+- [Publish Time: 2026-07-08T09:25:00+00:00] Made-up clean headline 8
+- [Publish Time: 2026-07-08T09:55:00+00:00] Made-up clean headline 7
+- [Publish Time: 2026-07-08T11:55:00+00:00] Made-up clean headline 3
+- [Publish Time: 2026-07-08T08:55:00+00:00] Made-up clean headline 9
+- [Publish Time: 2026-07-08T12:55:00+00:00] Made-up clean headline 1
+Outcome: this stock closed HIGHER than it opened today.
+
+## BBB (Example B)
+Last 10 sessions, oldest first (date, open, close):
+2026-06-20, 102.00, 102.22
+2026-06-21, 102.10, 102.33
+2026-06-22, 102.20, 102.44
+2026-06-23, 102.30, 102.56
+2026-06-24, 102.40, 102.67
+2026-06-25, 102.50, 102.78
+2026-06-26, 102.60, 102.89
+2026-06-27, 102.70, 103.00
+2026-06-28, 102.80, 103.11
+2026-06-29, 102.90, 103.22
+Headlines:
+- [Publish Time: 2026-07-08T12:55:00+00:00] Made-up clean headline 1
+- [Publish Time: 2026-07-08T12:25:00+00:00] Made-up clean headline 2
+Outcome: this stock closed LOWER than it opened today.
+

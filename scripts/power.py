@@ -14,11 +14,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 DAYS, STOCKS = 121, 20
-Z = NormalDist().inv_cdf(0.975) + NormalDist().inv_cdf(0.80)
 
 
-def mde(d, rho, m=STOCKS, days=DAYS):
-    return Z * (d * (1 + (m - 1) * rho) / (days * m)) ** 0.5
+def mde(d, rho, m=STOCKS, days=DAYS, alpha=0.05):
+    z = NormalDist().inv_cdf(1 - alpha / 2) + NormalDist().inv_cdf(0.80)
+    return z * (d * (1 + (m - 1) * rho) / (days * m)) ** 0.5
 
 
 def simulated_power(effect, d, rho, sims=2000, draws=1000, seed=20261222):
@@ -50,7 +50,8 @@ def main():
         share = np.mean([np.mean(v) for v in late.values()])
         m = share * STOCKS
         print(f"Late-story share in the sample: {share:.2f} ({m:.1f} stocks a day). Late-story endpoint: "
-              f"{100 * mde(0.3, 0.1, m):.1f} points at d=0.3 rho=0.1")
+              f"{100 * mde(0.3, 0.1, m):.1f} points at d=0.3 rho=0.1, "
+              f"or {100 * mde(0.3, 0.1, m, alpha=0.05 / 3):.1f} at the strictest Holm step")
         print(f"An effect only on late-story stock-days must be {100 * base / share:.1f} points there to give {100 * base:.1f} overall")
 
 
