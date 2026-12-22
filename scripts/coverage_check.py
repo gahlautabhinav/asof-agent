@@ -7,11 +7,14 @@ import argparse
 import csv
 import datetime as dt
 import gzip
+import http.client
 import json
 import random
 import re
+import time
 import urllib.error
 import urllib.request
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -29,7 +32,7 @@ CAL = xcals.get_calendar("XNYS")
 
 
 def fetch(minute):
-    for attempt in range(3):
+    for attempt in range(5):
         try:
             with urllib.request.urlopen(URL.format(minute), timeout=30) as r:
                 lines = gzip.decompress(r.read()).decode("utf-8", "replace").splitlines()
@@ -37,8 +40,8 @@ def fetch(minute):
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return True, []
-        except (OSError, EOFError):
-            pass
+        except (OSError, EOFError, http.client.HTTPException, zlib.error):
+            time.sleep(2 ** attempt)
     else:
         return False, []
     out = []
