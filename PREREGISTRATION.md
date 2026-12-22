@@ -153,4 +153,4 @@ The calculation treats each stock-day as a single forecast per arm. The study av
 
 ## Amendments
 
-None.
+**2026-12-22, amendment 1: code structure only, before any study run.** `scripts/build_prompt.py` now accepts stories and prices only from the point-in-time gateway (`scripts/gateway.py`) and late stories or outcomes only from `scripts/leaks.py`. The selection rules, seeds, layout and prompts are unchanged: tests compare it with the registered version on 300 random cases per run, the registered example prompts are reproduced exactly, and all 13 earlier pilot prompts rebuild to the same hashes. The self-check that used to run inside the script moved to `tests/`.

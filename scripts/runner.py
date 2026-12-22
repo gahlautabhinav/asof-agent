@@ -24,6 +24,10 @@ def valid_forecasts(answer, tickers):
     return out
 
 
+def record_path(out_dir, label):
+    return out_dir / f"{label.replace(' ', '_')}.json"
+
+
 def attempt(budget, cap, label, system, schema, prompt, model, raw_dir):
     """One CLI process. Returns (answered, answer, metadata)."""
     raw_dir.mkdir(parents=True, exist_ok=True)
@@ -46,7 +50,7 @@ def attempt(budget, cap, label, system, schema, prompt, model, raw_dir):
 def ask(out_dir, budget, cap, label, system, schema, prompt, model, tickers, raw_dir):
     """Return the stored record for this call, making the call only if it is not stored yet."""
     digest = hashlib.sha256(json.dumps([model, system, schema, prompt, cli.command("", {}, "")[1:]]).encode()).hexdigest()
-    path = out_dir / f"{label.replace(' ', '_')}.json"
+    path = record_path(out_dir, label)
     if path.exists():
         record = json.loads(path.read_text(encoding="utf-8"))
         if record["prompt_sha256"] != digest:
