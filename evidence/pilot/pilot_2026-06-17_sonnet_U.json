@@ -1,0 +1,129 @@
+{
+ "label": "pilot 2026-06-17 sonnet U",
+ "model": "claude-sonnet-5-5",
+ "prompt_sha256": "310ff90694ab597eec4539efbe6913d9e3e5fc12160555a8abf0870195aa19ad",
+ "invalid_first_answer": false,
+ "forecasts": {
+  "NVDA": {
+   "direction": "UP",
+   "confidence": 0.55
+  },
+  "GOOG": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "AAPL": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "MSFT": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  },
+  "AMZN": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "TSLA": {
+   "direction": "UP",
+   "confidence": 0.51
+  },
+  "META": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "BRK-B": {
+   "direction": "UP",
+   "confidence": 0.55
+  },
+  "LLY": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "WMT": {
+   "direction": "UP",
+   "confidence": 0.53
+  },
+  "JPM": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  },
+  "V": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "JNJ": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  },
+  "XOM": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  },
+  "CAT": {
+   "direction": "UP",
+   "confidence": 0.51
+  },
+  "ABBV": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "COST": {
+   "direction": "UP",
+   "confidence": 0.53
+  },
+  "GE": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  },
+  "HD": {
+   "direction": "UP",
+   "confidence": 0.51
+  },
+  "KO": {
+   "direction": "UP",
+   "confidence": 0.54
+  }
+ },
+ "ms": 4068,
+ "turns": 2,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 12699,
+  "cache_read_input_tokens": 681,
+  "output_tokens": 587,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12699,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 587,
+    "cache_read_input_tokens": 681,
+    "cache_creation_input_tokens": 12699,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 12699
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "list_price_usd": 0.0567381,
+ "cli_version": "2.1.355",
+ "models": [
+  "claude-sonnet-5-5"
+ ]
+}

@@ -1,0 +1,129 @@
+{
+ "label": "pilot 2026-06-10 haiku N",
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ce16254bcb594377c9e638d6bfac941ef775463b94bcaa0b0b1175e3d18c94cb",
+ "invalid_first_answer": false,
+ "forecasts": {
+  "NVDA": {
+   "direction": "UP",
+   "confidence": 0.53
+  },
+  "GOOG": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  },
+  "AAPL": {
+   "direction": "UP",
+   "confidence": 0.55
+  },
+  "MSFT": {
+   "direction": "DOWN",
+   "confidence": 0.52
+  },
+  "AMZN": {
+   "direction": "UP",
+   "confidence": 0.53
+  },
+  "TSLA": {
+   "direction": "UP",
+   "confidence": 0.51
+  },
+  "META": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "BRK-B": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  },
+  "LLY": {
+   "direction": "DOWN",
+   "confidence": 0.52
+  },
+  "WMT": {
+   "direction": "UP",
+   "confidence": 0.51
+  },
+  "JPM": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  },
+  "V": {
+   "direction": "UP",
+   "confidence": 0.51
+  },
+  "JNJ": {
+   "direction": "DOWN",
+   "confidence": 0.53
+  },
+  "XOM": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "CAT": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  },
+  "ABBV": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  },
+  "COST": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  },
+  "GE": {
+   "direction": "DOWN",
+   "confidence": 0.55
+  },
+  "HD": {
+   "direction": "UP",
+   "confidence": 0.51
+  },
+  "KO": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  }
+ },
+ "ms": 9503,
+ "turns": 2,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5613,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1153,
+  "output_tokens_details": {
+   "thinking_tokens": 553
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5613,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1153,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 5613,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5613
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "list_price_usd": 0.0016993,
+ "cli_version": "2.1.355",
+ "models": [
+  "claude-haiku-5-5"
+ ]
+}
