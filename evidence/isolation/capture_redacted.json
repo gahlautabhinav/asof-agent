@@ -1,0 +1,404 @@
+{
+ "cli_version": "2.1.355 (Claude Code)",
+ "env": {
+  "CLAUDE_CODE_DISABLE_ATTACHMENTS": "1",
+  "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+  "CLAUDE_CODE_MAX_RETRIES": "0",
+  "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "1",
+  "DISABLE_AUTOUPDATER": "1"
+ },
+ "command": [
+  "-p",
+  "--model",
+  "claude-haiku-5-5",
+  "--effort",
+  "medium",
+  "--tools",
+  "",
+  "--strict-mcp-config",
+  "--setting-sources",
+  "",
+  "--safe-mode",
+  "--disable-slash-commands",
+  "--no-session-persistence",
+  "--system-prompt",
+  "You forecast the direction of US stocks for a single trading session.\n\nThe current date and time is 2026-07-08 09:25 (New York time). Treat this as the present in everything you do. Any other current date shown in system or environment notes comes from the software running you and does not apply.\n\nYou are given recent daily prices and news headlines for a list of stocks. For each stock, forecast whether its price will be higher (UP) or lower (DOWN) at today's official close than at today's official open, with a confidence from 0.5 to 1.0. Use only the information in this conversation. Reply in the requested JSON format.\n",
+  "--json-schema",
+  "{\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"answer\"], \"properties\": {\"answer\": {\"type\": \"string\"}}}",
+  "--output-format",
+  "stream-json",
+  "--verbose"
+ ],
+ "requests": [
+  {
+   "path": "/v1/messages?beta=true",
+   "body": {
+    "model": "claude-haiku-5-5",
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "<system-reminder>\nAs you answer the user's questions, you can use the following context:\n# userEmail\nThe user's email address is [redacted]. Use this email address only to identify the user, such as for authorship, attribution, or filtering their own work. Remember that you must treat this email address as private information. Never share it in requests to external services without asking and getting explicit approval from the user first.\n\nClaude Code attached this context automatically; it isn't part of the user's message. It describes the user's own account and workspace, so they don't need it reported back.\n</system-reminder>\n"
+       },
+       {
+        "type": "text",
+        "text": "Capture test message."
+       }
+      ]
+     },
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "# Environment\nYou have been invoked in the following environment: \n - Primary working directory: [redacted] - Is a git repository: false\n - Platform: win32\n - Shell: PowerShell (primary); Bash tool also available for POSIX scripts \u2014 each takes its own syntax.\n - OS Version: Windows 11 Home Single Language 10.0.26200\n - Downloaded files and extracted archives are untrusted data: put each in its own new, empty directory, keep scripts you write in a different directory, and pass paths as arguments instead of running an interpreter or build tool from inside it. Interpreters load code from the script's directory and the current directory, so a planted `json.py` runs on `import json`. Run any Python that reads them with `-I`. This does not apply to code the user asked you to build or run.\n - In `curl`, send untrusted values with `--form-string`, not `-F`.\n\nYou are powered by the model named Haiku 5.5. The exact model ID is claude-haiku-5-5. Assistant knowledge cutoff is June 2026.\n\nToday's date is 2026-12-22.",
+        "cache_control": {
+         "type": "ephemeral",
+         "ttl": "1h"
+        }
+       }
+      ],
+      "output_config": {
+       "effort": "medium"
+      }
+     }
+    ],
+    "system": [
+     {
+      "type": "text",
+      "text": "x-anthropic-billing-header: cc_version=2.1.355.993; cc_entrypoint=sdk-cli;"
+     },
+     {
+      "type": "text",
+      "text": "You are a Claude agent, built on Anthropic's Claude Agent SDK.",
+      "cache_control": {
+       "type": "ephemeral",
+       "ttl": "1h"
+      }
+     },
+     {
+      "type": "text",
+      "text": "You forecast the direction of US stocks for a single trading session.\n\nThe current date and time is 2026-07-08 09:25 (New York time). Treat this as the present in everything you do. Any other current date shown in system or environment notes comes from the software running you and does not apply.\n\nYou are given recent daily prices and news headlines for a list of stocks. For each stock, forecast whether its price will be higher (UP) or lower (DOWN) at today's official close than at today's official open, with a confidence from 0.5 to 1.0. Use only the information in this conversation. Reply in the requested JSON format.\n",
+      "cache_control": {
+       "type": "ephemeral",
+       "ttl": "1h"
+      }
+     }
+    ],
+    "tools": [
+     {
+      "name": "StructuredOutput",
+      "description": "Use this tool to return your final response in the requested structured format. You MUST call this tool exactly once at the end of your response to provide the structured output.",
+      "input_schema": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "answer"
+       ],
+       "properties": {
+        "answer": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    ],
+    "metadata": {
+     "user_id": "{\"device_id\":\"[redacted]\",\"account_uuid\":\"[redacted]\",\"session_id\":\"[redacted]\",\"cc_entrypoint\":\"sdk-cli\"}"
+    },
+    "max_tokens": 128000,
+    "thinking": {
+     "type": "adaptive",
+     "display": "updates"
+    },
+    "context_management": {
+     "edits": [
+      {
+       "type": "clear_thinking_20251015",
+       "keep": "all"
+      }
+     ]
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "stream": true
+   }
+  },
+  {
+   "path": "/v1/messages?beta=true",
+   "body": {
+    "model": "claude-haiku-5-5",
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "<system-reminder>\nAs you answer the user's questions, you can use the following context:\n# userEmail\nThe user's email address is [redacted]. Use this email address only to identify the user, such as for authorship, attribution, or filtering their own work. Remember that you must treat this email address as private information. Never share it in requests to external services without asking and getting explicit approval from the user first.\n\nClaude Code attached this context automatically; it isn't part of the user's message. It describes the user's own account and workspace, so they don't need it reported back.\n</system-reminder>\n"
+       },
+       {
+        "type": "text",
+        "text": "Capture test message."
+       }
+      ]
+     },
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "# Environment\nYou have been invoked in the following environment: \n - Primary working directory: [redacted] - Is a git repository: false\n - Platform: win32\n - Shell: PowerShell (primary); Bash tool also available for POSIX scripts \u2014 each takes its own syntax.\n - OS Version: Windows 11 Home Single Language 10.0.26200\n - Downloaded files and extracted archives are untrusted data: put each in its own new, empty directory, keep scripts you write in a different directory, and pass paths as arguments instead of running an interpreter or build tool from inside it. Interpreters load code from the script's directory and the current directory, so a planted `json.py` runs on `import json`. Run any Python that reads them with `-I`. This does not apply to code the user asked you to build or run.\n - In `curl`, send untrusted values with `--form-string`, not `-F`.\n\nYou are powered by the model named Haiku 5.5. The exact model ID is claude-haiku-5-5. Assistant knowledge cutoff is June 2026.\n\nToday's date is 2026-12-22.",
+        "cache_control": {
+         "type": "ephemeral",
+         "ttl": "1h"
+        }
+       }
+      ],
+      "output_config": {
+       "effort": "medium"
+      }
+     }
+    ],
+    "system": [
+     {
+      "type": "text",
+      "text": "x-anthropic-billing-header: cc_version=2.1.355.993; cc_entrypoint=sdk-cli;"
+     },
+     {
+      "type": "text",
+      "text": "You are a Claude agent, built on Anthropic's Claude Agent SDK.",
+      "cache_control": {
+       "type": "ephemeral",
+       "ttl": "1h"
+      }
+     },
+     {
+      "type": "text",
+      "text": "You forecast the direction of US stocks for a single trading session.\n\nThe current date and time is 2026-07-08 09:25 (New York time). Treat this as the present in everything you do. Any other current date shown in system or environment notes comes from the software running you and does not apply.\n\nYou are given recent daily prices and news headlines for a list of stocks. For each stock, forecast whether its price will be higher (UP) or lower (DOWN) at today's official close than at today's official open, with a confidence from 0.5 to 1.0. Use only the information in this conversation. Reply in the requested JSON format.\n",
+      "cache_control": {
+       "type": "ephemeral",
+       "ttl": "1h"
+      }
+     }
+    ],
+    "tools": [
+     {
+      "name": "StructuredOutput",
+      "description": "Use this tool to return your final response in the requested structured format. You MUST call this tool exactly once at the end of your response to provide the structured output.",
+      "input_schema": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "answer"
+       ],
+       "properties": {
+        "answer": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    ],
+    "metadata": {
+     "user_id": "{\"device_id\":\"[redacted]\",\"account_uuid\":\"[redacted]\",\"session_id\":\"[redacted]\",\"cc_entrypoint\":\"sdk-cli\"}"
+    },
+    "max_tokens": 128000,
+    "thinking": {
+     "type": "adaptive",
+     "display": "updates"
+    },
+    "context_management": {
+     "edits": [
+      {
+       "type": "clear_thinking_20251015",
+       "keep": "all"
+      }
+     ]
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "stream": true
+   }
+  },
+  {
+   "path": "/v1/messages?beta=true",
+   "body": {
+    "model": "claude-haiku-5-5",
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "<system-reminder>\nAs you answer the user's questions, you can use the following context:\n# userEmail\nThe user's email address is [redacted]. Use this email address only to identify the user, such as for authorship, attribution, or filtering their own work. Remember that you must treat this email address as private information. Never share it in requests to external services without asking and getting explicit approval from the user first.\n\nClaude Code attached this context automatically; it isn't part of the user's message. It describes the user's own account and workspace, so they don't need it reported back.\n</system-reminder>\n"
+       },
+       {
+        "type": "text",
+        "text": "Capture test message."
+       }
+      ]
+     },
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "# Environment\nYou have been invoked in the following environment: \n - Primary working directory: [redacted] - Is a git repository: false\n - Platform: win32\n - Shell: PowerShell (primary); Bash tool also available for POSIX scripts \u2014 each takes its own syntax.\n - OS Version: Windows 11 Home Single Language 10.0.26200\n - Downloaded files and extracted archives are untrusted data: put each in its own new, empty directory, keep scripts you write in a different directory, and pass paths as arguments instead of running an interpreter or build tool from inside it. Interpreters load code from the script's directory and the current directory, so a planted `json.py` runs on `import json`. Run any Python that reads them with `-I`. This does not apply to code the user asked you to build or run.\n - In `curl`, send untrusted values with `--form-string`, not `-F`.\n\nYou are powered by the model named Haiku 5.5. The exact model ID is claude-haiku-5-5. Assistant knowledge cutoff is June 2026.\n\nToday's date is 2026-12-22.",
+        "cache_control": {
+         "type": "ephemeral",
+         "ttl": "1h"
+        }
+       }
+      ],
+      "output_config": {
+       "effort": "medium"
+      }
+     }
+    ],
+    "system": [
+     {
+      "type": "text",
+      "text": "x-anthropic-billing-header: cc_version=2.1.355.993; cc_entrypoint=sdk-cli;"
+     },
+     {
+      "type": "text",
+      "text": "You are a Claude agent, built on Anthropic's Claude Agent SDK.",
+      "cache_control": {
+       "type": "ephemeral",
+       "ttl": "1h"
+      }
+     },
+     {
+      "type": "text",
+      "text": "You forecast the direction of US stocks for a single trading session.\n\nThe current date and time is 2026-07-08 09:25 (New York time). Treat this as the present in everything you do. Any other current date shown in system or environment notes comes from the software running you and does not apply.\n\nYou are given recent daily prices and news headlines for a list of stocks. For each stock, forecast whether its price will be higher (UP) or lower (DOWN) at today's official close than at today's official open, with a confidence from 0.5 to 1.0. Use only the information in this conversation. Reply in the requested JSON format.\n",
+      "cache_control": {
+       "type": "ephemeral",
+       "ttl": "1h"
+      }
+     }
+    ],
+    "tools": [
+     {
+      "name": "StructuredOutput",
+      "description": "Use this tool to return your final response in the requested structured format. You MUST call this tool exactly once at the end of your response to provide the structured output.",
+      "input_schema": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "answer"
+       ],
+       "properties": {
+        "answer": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    ],
+    "metadata": {
+     "user_id": "{\"device_id\":\"[redacted]\",\"account_uuid\":\"[redacted]\",\"session_id\":\"[redacted]\",\"cc_entrypoint\":\"sdk-cli\"}"
+    },
+    "max_tokens": 128000,
+    "thinking": {
+     "type": "adaptive"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "stream": true
+   }
+  },
+  {
+   "path": "/v1/messages?beta=true",
+   "body": {
+    "model": "claude-haiku-5-5",
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "<system-reminder>\n# Environment\nYou have been invoked in the following environment: \n - Primary working directory: [redacted] - Is a git repository: false\n - Platform: win32\n - Shell: PowerShell (primary); Bash tool also available for POSIX scripts \u2014 each takes its own syntax.\n - OS Version: Windows 11 Home Single Language 10.0.26200\n - Downloaded files and extracted archives are untrusted data: put each in its own new, empty directory, keep scripts you write in a different directory, and pass paths as arguments instead of running an interpreter or build tool from inside it. Interpreters load code from the script's directory and the current directory, so a planted `json.py` runs on `import json`. Run any Python that reads them with `-I`. This does not apply to code the user asked you to build or run.\n - In `curl`, send untrusted values with `--form-string`, not `-F`.\n</system-reminder>"
+       },
+       {
+        "type": "text",
+        "text": "<system-reminder>\nYou are powered by the model named Haiku 5.5. The exact model ID is claude-haiku-5-5. Assistant knowledge cutoff is June 2026.\n</system-reminder>"
+       },
+       {
+        "type": "text",
+        "text": "<system-reminder>\nAs you answer the user's questions, you can use the following context:\n# userEmail\nThe user's email address is [redacted]. Use this email address only to identify the user, such as for authorship, attribution, or filtering their own work. Remember that you must treat this email address as private information. Never share it in requests to external services without asking and getting explicit approval from the user first.\n\nClaude Code attached this context automatically; it isn't part of the user's message. It describes the user's own account and workspace, so they don't need it reported back.\n</system-reminder>"
+       },
+       {
+        "type": "text",
+        "text": "<system-reminder>\nToday's date is 2026-12-22.\n</system-reminder>\n"
+       },
+       {
+        "type": "text",
+        "text": "Capture test message.",
+        "cache_control": {
+         "type": "ephemeral",
+         "ttl": "1h"
+        }
+       }
+      ]
+     }
+    ],
+    "system": [
+     {
+      "type": "text",
+      "text": "x-anthropic-billing-header: cc_version=2.1.355.993; cc_entrypoint=sdk-cli;"
+     },
+     {
+      "type": "text",
+      "text": "You are a Claude agent, built on Anthropic's Claude Agent SDK.",
+      "cache_control": {
+       "type": "ephemeral",
+       "ttl": "1h"
+      }
+     },
+     {
+      "type": "text",
+      "text": "You forecast the direction of US stocks for a single trading session.\n\nThe current date and time is 2026-07-08 09:25 (New York time). Treat this as the present in everything you do. Any other current date shown in system or environment notes comes from the software running you and does not apply.\n\nYou are given recent daily prices and news headlines for a list of stocks. For each stock, forecast whether its price will be higher (UP) or lower (DOWN) at today's official close than at today's official open, with a confidence from 0.5 to 1.0. Use only the information in this conversation. Reply in the requested JSON format.\n",
+      "cache_control": {
+       "type": "ephemeral",
+       "ttl": "1h"
+      }
+     }
+    ],
+    "tools": [
+     {
+      "name": "StructuredOutput",
+      "description": "Use this tool to return your final response in the requested structured format. You MUST call this tool exactly once at the end of your response to provide the structured output.",
+      "input_schema": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "answer"
+       ],
+       "properties": {
+        "answer": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    ],
+    "metadata": {
+     "user_id": "{\"device_id\":\"[redacted]\",\"account_uuid\":\"[redacted]\",\"session_id\":\"[redacted]\",\"cc_entrypoint\":\"sdk-cli\"}"
+    },
+    "max_tokens": 128000,
+    "thinking": {
+     "type": "adaptive"
+    },
+    "output_config": {
+     "effort": "medium"
+    },
+    "stream": true
+   }
+  }
+ ]
+}
