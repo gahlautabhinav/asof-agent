@@ -1,7 +1,7 @@
 """Build every study prompt from real data through the gateway, and make the registered calls in order.
 
 `--check` builds all prompts and logs story counts without calling a model.
-`--dry-run` makes three calls on a June session outside the study.
+`--dry-run` makes four calls on a June session outside the study.
 `--run` makes the calls. It needs Abhinav's explicit yes, resumes where it stopped and never scores anything.
 """
 import csv
@@ -165,7 +165,7 @@ def dry_run():
     prompts, audit, shown = build(session, "NCUTO", prices)
     write_log(cli.ROOT / f"data/raw/audit/{session}_dry_run.jsonl", audit)
     write_log(cli.ROOT / f"data/raw/audit/{session}_dry_run_shown.jsonl", shown)
-    for arm in "UOT":
+    for arm in "UOTC":
         record = runner.ask(cli.ROOT / "evidence/pilot", "p0_pilot", 60, f"dry-run {session} haiku {arm}", *settings(session),
                             prompts[arm], HAIKU, [t for t, _ in universe()], cli.ROOT / "data/raw/study")
         print(arm, f"{record['ms'] / 1000:.1f}s valid {len(record['forecasts'])}/20 CLI {record['cli_version']}", flush=True)

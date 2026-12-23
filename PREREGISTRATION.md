@@ -173,3 +173,5 @@ The calculation treats each stock-day as a single forecast per arm. The study av
 - **Inputs:** the run and the analysis stop unless all headline and price files match the checksums in `evidence/`.
 - **Reporting:** if arm O fails its gate, the analysis prints nothing else. The 5% missing rule is applied to the two arms in each comparison.
 - **Confidence (exploratory):** for each arm, the mean stated confidence overall, when right and when wrong, without tests. Flat stock-days are dropped.
+
+**2026-12-23, amendment 4: Claude Code pinned, before any study run.** Claude Code updated itself to 2.1.357 overnight. The study keeps using 2.1.355, the version the registered checks used, from its own copy of the program (`scripts/claude_cli.py`), so later updates cannot change or interrupt the run.

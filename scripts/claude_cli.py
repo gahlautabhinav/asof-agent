@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "evidence" / "calls.csv"
+PINNED = ROOT / "data/raw/cli/claude-2.1.355.exe"  # own copy, so an automatic update cannot change or stop the study
 ENV = {"CLAUDE_CODE_DISABLE_ATTACHMENTS": "1", "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
        "CLAUDE_CODE_MAX_RETRIES": "0", "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "1",
        "DISABLE_AUTOUPDATER": "1"}
@@ -33,13 +34,17 @@ def clean_env():
     return {k: v for k, v in os.environ.items() if not k.upper().startswith(("CLAUDE", "ANTHROPIC"))}
 
 
+def binary():
+    return str(PINNED) if PINNED.exists() else shutil.which("claude")
+
+
 def installed_version():
-    out = subprocess.run([shutil.which("claude"), "--version"], capture_output=True, text=True, timeout=60).stdout.split()
+    out = subprocess.run([binary(), "--version"], capture_output=True, text=True, timeout=60).stdout.split()
     return out[0] if out else "unknown"
 
 
 def command(system, schema, model="claude-haiku-5-5"):
-    return [shutil.which("claude"), "-p", "--model", model, "--effort", "medium", "--tools", "",
+    return [binary(), "-p", "--model", model, "--effort", "medium", "--tools", "",
             "--strict-mcp-config", "--setting-sources", "", "--safe-mode",
             "--disable-slash-commands", "--no-session-persistence", "--system-prompt", system,
             "--json-schema", json.dumps(schema), "--output-format", "stream-json", "--verbose"]
