@@ -114,6 +114,16 @@ def analyse(forecasts, outcomes, previous, counts, planned):
     return out
 
 
+def machine_check(forecasts, outcomes, last_laptop_day="2026-08-20"):
+    """Amendment 6, descriptive: U-C on the laptop's days in repeat 1 (laptop) and repeat 2 (GitHub)."""
+    early = {k: v for k, v in outcomes.items() if k[0] <= last_laptop_day}
+    days = {d for d, _ in early}
+    laptop, github = (difference(*(score({r: forecasts[arm][r]}, early) for arm in "UC")) for r in (1, 2))
+    return {"sessions": len(days), "U-C repeat 1, laptop": day_bootstrap(laptop, days),
+            "U-C repeat 2, GitHub": day_bootstrap(github, days),
+            "repeat 2 minus repeat 1": day_bootstrap(difference(github, laptop), days)}
+
+
 def direction(bar, session):
     result = outcome(bar, session)
     return result.direction if result else "FLAT"
@@ -153,6 +163,8 @@ def main():
         results[model] = {"role": role, **analyse(forecasts[model], outcomes, previous, counts, planned[model])}
         if results[model].get("harness_gate_passed") is False:
             break  # no other result counts
+        if model == study.HAIKU:
+            results[model]["machine check"] = machine_check(forecasts[model], outcomes)
         results[model]["exploratory confidence"] = {arm: confidence(f, outcomes) for arm, f in stated[model].items()}
     study.cli.write_atomic(study.cli.ROOT / "results/analysis.json", json.dumps(results, indent=1) + "\n")
     print(json.dumps(results, indent=1))

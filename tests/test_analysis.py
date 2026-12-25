@@ -103,3 +103,14 @@ def test_confidence():
     outcomes = {("d", "A"): "UP", ("d", "B"): "DOWN", ("d", "C"): "FLAT", ("d", "D"): "UP"}
     f = {1: {("d", "A"): ("UP", 0.8), ("d", "B"): ("UP", 0.6), ("d", "C"): ("UP", 0.9), ("d", "D"): ("UP", None)}}
     assert analysis.confidence(f, outcomes) == {"forecasts": 2, "mean": pytest.approx(0.7), "when right": 0.8, "when wrong": 0.6}
+
+
+def test_machine_check():
+    """Repeat 2 is always right in arm U on the early days; later days must not count."""
+    outcomes = {(d, t): "UP" for d in ("2026-08-19", "2026-08-20", "2026-08-21") for t in ("A", "B")}
+    right, wrong = dict(outcomes), {k: "DOWN" for k in outcomes}
+    late_wrong = {k: "DOWN" if k[0] == "2026-08-21" else "UP" for k in outcomes}
+    r = analysis.machine_check({"C": {1: wrong, 2: wrong, 3: right}, "U": {1: wrong, 2: late_wrong, 3: wrong}}, outcomes)
+    assert r["sessions"] == 2 and r["U-C repeat 1, laptop"]["estimate"] == 0
+    assert r["U-C repeat 2, GitHub"]["estimate"] == 1 == r["repeat 2 minus repeat 1"]["estimate"]
+    assert r["U-C repeat 2, GitHub"]["stock_days"] == 4

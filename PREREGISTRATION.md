@@ -183,3 +183,5 @@ The calculation treats each stock-day as a single forecast per arm. The study av
 - **What the model sees differently:** a comparison of the full requests (`evidence/isolation/`) found two differences. On GitHub the request has no account email, and the operating system reads Windows Server 2025 instead of Windows 11 Home. The account metadata sent with the request also has no account id.
 - **Waiting:** after 3 unanswered attempts at a call the run waits 5 hours, and after 12 it stops for a person to look.
 - **Test:** 4 pilot calls on GitHub for 2026-06-24, outside the study, were all valid.
+
+**2026-12-25, amendment 6: a descriptive machine check, added before anything was scored.** For Haiku on the 36 sessions from 2026-07-01 to 2026-08-20, the analysis also reports U−C in repeat 1 (laptop), U−C in repeat 2 (GitHub) and the difference between them, with the registered day-level bootstrap intervals. It is reported whatever it shows, has no pass or fail and does not change the main result. Repeat and machine cannot be separated here, so a difference would not show that the machine caused it.
