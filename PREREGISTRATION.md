@@ -175,3 +175,11 @@ The calculation treats each stock-day as a single forecast per arm. The study av
 - **Confidence (exploratory):** for each arm, the mean stated confidence overall, when right and when wrong, without tests. Flat stock-days are dropped.
 
 **2026-12-23, amendment 4: Claude Code pinned, before any study run.** Claude Code updated itself to 2.1.357 overnight. The study keeps using 2.1.355, the version the registered checks used, from its own copy of the program (`scripts/claude_cli.py`), so later updates cannot change or interrupt the run.
+
+**2026-12-25, amendment 5: the rest of the run moves to GitHub Actions. No accuracy had been computed.**
+- **Why:** the laptop could not stay on long enough.
+- **Where it changes:** Haiku repeat 1 for 2026-07-01 to 2026-08-20 (180 calls, all five arms) ran on the laptop. Everything from repeat 1, 2026-08-21, runs on GitHub's Windows machines. A day's arms within a repeat are never split between machines.
+- **What stays the same:** the Claude Code program (2.1.355, same checksum), its flags, prompts, inputs (checked against `evidence/`) and call rules.
+- **What the model sees differently:** a comparison of the full requests (`evidence/isolation/`) found two differences. On GitHub the request has no account email, and the operating system reads Windows Server 2025 instead of Windows 11 Home. The account metadata sent with the request also has no account id.
+- **Waiting:** after 3 unanswered attempts at a call the run waits 5 hours, and after 12 it stops for a person to look.
+- **Test:** 4 pilot calls on GitHub for 2026-06-24, outside the study, were all valid.
