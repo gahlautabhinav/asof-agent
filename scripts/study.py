@@ -2,14 +2,19 @@
 
 `--check` builds all prompts and logs story counts without calling a model.
 `--dry-run` makes four calls on a June session outside the study.
-`--run` makes the calls. It needs Abhinav's explicit yes, resumes where it stopped and never scores anything.
+`--dry-run NAME` repeats them under another name, to test another machine.
+`--ready` says whether the next call may be made now: go, waiting, stopped or done.
+`--run` makes the calls. `--run MINUTES` stops after that time, once the current day's arms are finished.
+It It needs Abhinav's explicit yes, resumes where it stopped and never scores anything.
 """
 import csv
+import datetime as dt
 import hashlib
 import json
 import os
 import random
 import sys
+import time
 from collections import Counter
 
 import build_prompt as bp
@@ -159,25 +164,49 @@ def check():
     print(json.dumps(summary, indent=1))
 
 
-def dry_run():
+def dry_run(name=""):
     """The whole path with real prices on a June session outside the study, from the pilot budget. Never scored."""
     session, prices = "2026-06-24", price_records()
     prompts, audit, shown = build(session, "NCUTO", prices)
     write_log(cli.ROOT / f"data/raw/audit/{session}_dry_run.jsonl", audit)
     write_log(cli.ROOT / f"data/raw/audit/{session}_dry_run_shown.jsonl", shown)
     for arm in "UOTC":
-        record = runner.ask(cli.ROOT / "evidence/pilot", "p0_pilot", 60, f"dry-run {session} haiku {arm}", *settings(session),
+        record = runner.ask(cli.ROOT / "evidence/pilot", "p0_pilot", 60, f"dry-run{name and '-' + name} {session} haiku {arm}", *settings(session),
                             prompts[arm], HAIKU, [t for t, _ in universe()], cli.ROOT / "data/raw/study")
         print(arm, f"{record['ms'] / 1000:.1f}s valid {len(record['forecasts'])}/20 CLI {record['cli_version']}", flush=True)
 
 
-def run():
+def stored(call):
+    return runner.record_path(RESULTS, label(*call)).exists()
+
+
+def ready():
+    """After 3 unanswered attempts wait 5 hours, the length of a usage window. After 12, stop for a person to look."""
+    call = next((c for c in plan() if not stored(c)), None)
+    if call is None:
+        return "done"
+    with cli.LEDGER.open(encoding="utf-8") as f:
+        tries = [r["utc"] for r in csv.DictReader(f) if r["budget"] == "study" and r["label"] == label(*call)]
+    if len(tries) >= 12:
+        return "stopped"
+    recent = tries and dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(tries[-1]) < dt.timedelta(hours=5)
+    return "waiting" if len(tries) >= 3 and recent else "go"
+
+
+def run(minutes=None):
     keep_awake()
     lock = single_run()  # noqa: F841 - released when the process ends
     verify_inputs()
     prices, tickers, cache = price_records(), [t for t, _ in universe()], {}
+    deadline, day = None if minutes is None else time.monotonic() + 60 * minutes, None
     for model, repeat, session, arm in plan():
         name = label(model, repeat, session, arm)
+        if day != (model, repeat, session):
+            day = (model, repeat, session)
+            # Stop only before an untouched day, so all of a day's arms in a repeat run on one machine.
+            if deadline and time.monotonic() >= deadline and not any(c[:3] == day and stored(c) for c in plan()):
+                print(f"time is up; next is {name}")
+                return 2
         if session not in cache:
             cache = {session: build(session, "NCUTO", prices)[0]}  # keep only the current session
         try:
@@ -198,11 +227,14 @@ def run():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--check"]:
+    command, args = sys.argv[1:2], sys.argv[2:]
+    if command == ["--check"]:
         check()
-    elif sys.argv[1:] == ["--dry-run"]:
-        dry_run()
-    elif sys.argv[1:] == ["--run"]:
-        sys.exit(run())
+    elif command == ["--dry-run"]:
+        dry_run(*args)
+    elif command == ["--ready"]:
+        print(ready())
+    elif command == ["--run"]:
+        sys.exit(run(*map(float, args)))
     else:
-        sys.exit("usage: study.py --check | --dry-run | --run")
+        sys.exit("usage: study.py --check | --dry-run [NAME] | --ready | --run [MINUTES]")

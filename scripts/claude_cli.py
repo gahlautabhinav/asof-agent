@@ -31,7 +31,10 @@ def write_atomic(path, text):
 
 def clean_env():
     """The parent's variables without any Claude or Anthropic setting, so the launching shell cannot change a call."""
-    return {k: v for k, v in os.environ.items() if not k.upper().startswith(("CLAUDE", "ANTHROPIC"))}
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("CLAUDE", "ANTHROPIC", "ASOF_"))}
+    if os.environ.get("ASOF_CLAUDE_TOKEN"):  # the subscription login on GitHub, where no one is signed in
+        env["CLAUDE_CODE_OAUTH_TOKEN"] = os.environ["ASOF_CLAUDE_TOKEN"]
+    return env
 
 
 def binary():

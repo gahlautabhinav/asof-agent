@@ -5,7 +5,7 @@ Request headers are never stored, because they hold credentials. The raw capture
 data/raw/ (gitignored); only the redacted copy goes in evidence/.
 """
 import json
-import subprocess
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -42,11 +42,12 @@ def capture(system, message):
 if __name__ == "__main__":
     system = (cli.ROOT / "prompts" / "system.txt").read_text(encoding="utf-8").format(now="2026-07-08 09:25")
     seen = capture(system, "Capture test message.")
-    version = subprocess.run([cli.shutil.which("claude"), "--version"], capture_output=True, text=True).stdout.strip()
+    version = cli.installed_version()
+    suffix = "_".join(["", *sys.argv[1:]])  # e.g. "github" for a capture made there
     record = {"cli_version": version, "env": cli.ENV, "command": cli.command(system, SCHEMA)[1:], "requests": seen}
     text = json.dumps(record, indent=1)
-    (cli.ROOT / "data/raw/isolation/capture.json").write_text(text, encoding="utf-8")
-    (cli.ROOT / "evidence/isolation/capture_redacted.json").write_text(cli.redact(text), encoding="utf-8")
+    cli.write_atomic(cli.ROOT / f"data/raw/isolation/capture{suffix}.json", text)
+    cli.write_atomic(cli.ROOT / f"evidence/isolation/capture_redacted{suffix}.json", cli.redact(text))
     sent = json.dumps([s["body"].get("messages") for s in seen])
     print(version, "| requests:", len(seen), "| tools:", [t["name"] for t in seen[0]["body"].get("tools", [])])
     print({k: k in sent for k in ("Today's date is", "userEmail", "Primary working directory", "knowledge cutoff")})

@@ -100,3 +100,5 @@ def test_launching_shell_cannot_change_a_call(monkeypatch):
         monkeypatch.setenv(name, "x")
     assert "PATH" in {k.upper() for k in cli.clean_env()}
     assert not [k for k in cli.clean_env() if k.upper().startswith(("CLAUDE", "ANTHROPIC"))]
+    monkeypatch.setenv("ASOF_CLAUDE_TOKEN", "t")
+    assert {k: v for k, v in cli.clean_env().items() if k.startswith(("CLAUDE", "ASOF"))} == {"CLAUDE_CODE_OAUTH_TOKEN": "t"}

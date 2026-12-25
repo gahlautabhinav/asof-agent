@@ -121,3 +121,42 @@ def test_two_runs_cannot_overlap(ready):
         study.single_run()
     held.close()
     study.single_run().close()
+
+
+@pytest.fixture
+def calls(ready, monkeypatch):
+    """Run with a fake model that only stores an empty answer."""
+    made = []
+
+    def ask(out_dir, budget, cap, name, *rest):
+        path = study.runner.record_path(out_dir, name)
+        if not path.exists():
+            made.append(name)
+            study.cli.write_atomic(path, "{}")
+        return {"ms": 1, "forecasts": {}}
+    monkeypatch.setattr(study, "RESULTS", ready / "results")
+    monkeypatch.setattr(study.cli, "LEDGER", ready / "calls.csv")
+    monkeypatch.setattr(study, "price_records", dict)
+    monkeypatch.setattr(study, "build", lambda *a: ({arm: "" for arm in "NCUTO"},))
+    monkeypatch.setattr(study.runner, "ask", ask)
+    return made
+
+
+def test_time_limit_finishes_the_current_day_first(calls):
+    first = [study.label(*c) for c in list(study.plan())[:5]]
+    assert study.run(0) == 2 and calls == [], "no day has started, so stop at once"
+    study.cli.write_atomic(study.runner.record_path(study.RESULTS, first[0]), "{}")
+    assert study.run(0) == 2 and calls == first[1:], "finish the started day, then stop"
+    assert study.run() == 0 and len(calls) + 1 == len(list(study.plan()))
+
+
+def test_ready_waits_out_a_usage_window_and_then_gives_up(calls):
+    name, now = study.label(*next(study.plan())), dt.datetime.now(dt.timezone.utc)
+
+    def state(tries, hours_ago):
+        when = (now - dt.timedelta(hours=hours_ago)).isoformat(timespec="seconds")
+        study.cli.write_atomic(study.cli.LEDGER, "utc,budget,label\n" + f"{when},study,{name}\n" * tries)
+        return study.ready()
+    assert [state(0, 0), state(2, 0), state(3, 1), state(3, 6), state(12, 99)] == ["go", "go", "waiting", "go", "stopped"]
+    study.run()
+    assert study.ready() == "done"
