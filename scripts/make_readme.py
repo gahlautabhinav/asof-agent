@@ -72,6 +72,7 @@ A [second test](diagnostic/PROTOCOL.md), planned before its first call, used {di
 3. **Make the run stop itself:** finish the control group first and continue only if it passes.
 
 ## Limits
+- The registration was made in a private repo. Its date rests on the commit history and the `preregistration` tag, so outside readers cannot confirm when it was pushed.
 - `claude -p` always adds the real date and the operating system to the request, and on a laptop the account email. No documented switch turns this off.
 - The first {laptop_calls} study answers came from a laptop and the rest on GitHub's Windows machines, with the same program and prompts. The few GitHub test calls overlapped the end of the laptop run; study calls never did.
 - One market, one period, two models from one company, and {stocks} stocks in each call.
