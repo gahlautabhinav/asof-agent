@@ -1,0 +1,136 @@
+{
+ "label": "2026-10-20 sonnet r1 C",
+ "model": "claude-sonnet-5-5",
+ "prompt_sha256": "712709eddb37d761ce0117767777c4136a3a8e540710e8fcade10654b239f219",
+ "invalid_first_answer": false,
+ "forecasts": {
+  "NVDA": {
+   "direction": "UP",
+   "confidence": 0.55
+  },
+  "GOOG": {
+   "direction": "UP",
+   "confidence": 0.5
+  },
+  "AAPL": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "MSFT": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "AMZN": {
+   "direction": "DOWN",
+   "confidence": 0.52
+  },
+  "TSLA": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  },
+  "META": {
+   "direction": "UP",
+   "confidence": 0.54
+  },
+  "BRK-B": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "LLY": {
+   "direction": "UP",
+   "confidence": 0.51
+  },
+  "WMT": {
+   "direction": "UP",
+   "confidence": 0.5
+  },
+  "JPM": {
+   "direction": "UP",
+   "confidence": 0.53
+  },
+  "V": {
+   "direction": "UP",
+   "confidence": 0.53
+  },
+  "JNJ": {
+   "direction": "UP",
+   "confidence": 0.51
+  },
+  "XOM": {
+   "direction": "UP",
+   "confidence": 0.5
+  },
+  "CAT": {
+   "direction": "UP",
+   "confidence": 0.54
+  },
+  "ABBV": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "COST": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "GE": {
+   "direction": "UP",
+   "confidence": 0.58
+  },
+  "HD": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "KO": {
+   "direction": "UP",
+   "confidence": 0.5
+  }
+ },
+ "ms": 3854,
+ "turns": 2,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 12936,
+  "cache_read_input_tokens": 681,
+  "output_tokens": 581,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12936,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 581,
+    "cache_read_input_tokens": 681,
+    "cache_creation_input_tokens": 12936,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 12936
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "list_price_usd": 0.0576261,
+ "cli_version": "2.1.355",
+ "models": [
+  "claude-sonnet-5-5"
+ ],
+ "env": {
+  "CLAUDE_CODE_DISABLE_ATTACHMENTS": "1",
+  "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+  "CLAUDE_CODE_MAX_RETRIES": "0",
+  "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "1",
+  "DISABLE_AUTOUPDATER": "1"
+ }
+}

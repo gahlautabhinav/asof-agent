@@ -5,7 +5,7 @@
 `--dry-run NAME` repeats them under another name, to test another machine.
 `--ready` says whether the next call may be made now: go, waiting, stopped or done.
 `--run` makes the calls. `--run MINUTES` stops after that time, once the current day's arms are finished.
-It It needs Abhinav's explicit yes, resumes where it stopped and never scores anything.
+It needs Abhinav's explicit yes, resumes where it stopped and never scores anything.
 """
 import csv
 import datetime as dt

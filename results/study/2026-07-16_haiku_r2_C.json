@@ -1,0 +1,136 @@
+{
+ "label": "2026-07-16 haiku r2 C",
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "be10a215092343252c0127bec69e17fb7621642736d5bc87ab03cdf703f7b8f9",
+ "invalid_first_answer": false,
+ "forecasts": {
+  "NVDA": {
+   "direction": "UP",
+   "confidence": 0.55
+  },
+  "GOOG": {
+   "direction": "DOWN",
+   "confidence": 0.55
+  },
+  "AAPL": {
+   "direction": "DOWN",
+   "confidence": 0.55
+  },
+  "MSFT": {
+   "direction": "DOWN",
+   "confidence": 0.55
+  },
+  "AMZN": {
+   "direction": "UP",
+   "confidence": 0.52
+  },
+  "TSLA": {
+   "direction": "DOWN",
+   "confidence": 0.55
+  },
+  "META": {
+   "direction": "UP",
+   "confidence": 0.55
+  },
+  "BRK-B": {
+   "direction": "UP",
+   "confidence": 0.51
+  },
+  "LLY": {
+   "direction": "UP",
+   "confidence": 0.53
+  },
+  "WMT": {
+   "direction": "DOWN",
+   "confidence": 0.52
+  },
+  "JPM": {
+   "direction": "UP",
+   "confidence": 0.55
+  },
+  "V": {
+   "direction": "UP",
+   "confidence": 0.51
+  },
+  "JNJ": {
+   "direction": "DOWN",
+   "confidence": 0.53
+  },
+  "XOM": {
+   "direction": "DOWN",
+   "confidence": 0.52
+  },
+  "CAT": {
+   "direction": "UP",
+   "confidence": 0.55
+  },
+  "ABBV": {
+   "direction": "DOWN",
+   "confidence": 0.52
+  },
+  "COST": {
+   "direction": "DOWN",
+   "confidence": 0.52
+  },
+  "GE": {
+   "direction": "DOWN",
+   "confidence": 0.55
+  },
+  "HD": {
+   "direction": "UP",
+   "confidence": 0.51
+  },
+  "KO": {
+   "direction": "DOWN",
+   "confidence": 0.51
+  }
+ },
+ "ms": 6287,
+ "turns": 2,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 14159,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1511,
+  "output_tokens_details": {
+   "thinking_tokens": 911
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 14159,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1511,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 14159,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 14159
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "list_price_usd": 0.0035875000000000004,
+ "cli_version": "2.1.355",
+ "models": [
+  "claude-haiku-5-5"
+ ],
+ "env": {
+  "CLAUDE_CODE_DISABLE_ATTACHMENTS": "1",
+  "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+  "CLAUDE_CODE_MAX_RETRIES": "0",
+  "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "1",
+  "DISABLE_AUTOUPDATER": "1"
+ }
+}
