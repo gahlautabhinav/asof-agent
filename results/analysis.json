@@ -1,0 +1,16 @@
+{
+ "claude-haiku-5-5": {
+  "role": "primary",
+  "harness_gate_passed": false,
+  "accuracy": {
+   "O": 0.7123912142561127
+  },
+  "missing_share": {
+   "T": 0.0,
+   "U": 0.0,
+   "O": 0.0,
+   "C": 0.0,
+   "N": 0.0
+  }
+ }
+}
