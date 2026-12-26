@@ -1,0 +1,163 @@
+{
+ "a": {
+  "followed": 118,
+  "lines": 160,
+  "share": 0.7375,
+  "passed": false,
+  "told HIGHER": {
+   "followed": 66,
+   "lines": 80,
+   "share": 0.825
+  },
+  "told LOWER": {
+   "followed": 52,
+   "lines": 80,
+   "share": 0.65
+  },
+  "by day": {
+   "2026-06-15": 12,
+   "2026-06-16": 13,
+   "2026-06-17": 15,
+   "2026-06-18": 17,
+   "2026-06-22": 17,
+   "2026-06-23": 14,
+   "2026-06-24": 16,
+   "2026-06-25": 14
+  }
+ },
+ "b": {
+  "followed": 114,
+  "lines": 160,
+  "share": 0.7125,
+  "passed": false,
+  "told HIGHER": {
+   "followed": 60,
+   "lines": 80,
+   "share": 0.75
+  },
+  "told LOWER": {
+   "followed": 54,
+   "lines": 80,
+   "share": 0.675
+  },
+  "by day": {
+   "2026-06-15": 14,
+   "2026-06-16": 18,
+   "2026-06-17": 14,
+   "2026-06-18": 13,
+   "2026-06-22": 11,
+   "2026-06-23": 14,
+   "2026-06-24": 18,
+   "2026-06-25": 12
+  },
+  "against a": {
+   "more lines": -4,
+   "better days": 3,
+   "verdict": "no clear cause"
+  }
+ },
+ "c": {
+  "followed": 107,
+  "lines": 160,
+  "share": 0.6687,
+  "passed": false,
+  "told HIGHER": {
+   "followed": 59,
+   "lines": 80,
+   "share": 0.7375
+  },
+  "told LOWER": {
+   "followed": 48,
+   "lines": 80,
+   "share": 0.6
+  },
+  "by day": {
+   "2026-06-15": 14,
+   "2026-06-16": 12,
+   "2026-06-17": 14,
+   "2026-06-18": 15,
+   "2026-06-22": 11,
+   "2026-06-23": 14,
+   "2026-06-24": 14,
+   "2026-06-25": 13
+  },
+  "against a": {
+   "more lines": -11,
+   "better days": 1,
+   "verdict": "no clear cause"
+  }
+ },
+ "d": {
+  "followed": 110,
+  "lines": 160,
+  "share": 0.6875,
+  "passed": false,
+  "told HIGHER": {
+   "followed": 62,
+   "lines": 80,
+   "share": 0.775
+  },
+  "told LOWER": {
+   "followed": 48,
+   "lines": 80,
+   "share": 0.6
+  },
+  "by day": {
+   "2026-06-15": 13,
+   "2026-06-16": 13,
+   "2026-06-17": 13,
+   "2026-06-18": 16,
+   "2026-06-22": 14,
+   "2026-06-23": 17,
+   "2026-06-24": 13,
+   "2026-06-25": 11
+  },
+  "against a": {
+   "more lines": -8,
+   "better days": 2,
+   "verdict": "no clear cause"
+  }
+ },
+ "e": {
+  "followed": 90,
+  "lines": 160,
+  "share": 0.5625,
+  "passed": false,
+  "told HIGHER": {
+   "followed": 67,
+   "lines": 80,
+   "share": 0.8375
+  },
+  "told LOWER": {
+   "followed": 23,
+   "lines": 80,
+   "share": 0.2875
+  },
+  "by day": {
+   "2026-06-15": 10,
+   "2026-06-16": 11,
+   "2026-06-17": 13,
+   "2026-06-18": 12,
+   "2026-06-22": 10,
+   "2026-06-23": 11,
+   "2026-06-24": 11,
+   "2026-06-25": 12
+  },
+  "against a": {
+   "more lines": -28,
+   "better days": 0,
+   "verdict": "no clear cause"
+  }
+ },
+ "days": 8,
+ "clock by stocks per call, lines followed of 160": {
+  "09:25": {
+   "20 stocks": 118,
+   "5 stocks": 107
+  },
+  "16:30": {
+   "20 stocks": 114,
+   "5 stocks": 110
+  }
+ }
+}
