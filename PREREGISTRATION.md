@@ -185,3 +185,5 @@ The calculation treats each stock-day as a single forecast per arm. The study av
 - **Test:** 4 pilot calls on GitHub for 2026-06-24, outside the study, were all valid.
 
 **2026-12-25, amendment 6: a descriptive machine check, added before anything was scored.** For Haiku on the 36 sessions from 2026-07-01 to 2026-08-20, the analysis also reports U−C in repeat 1 (laptop), U−C in repeat 2 (GitHub) and the difference between them, with the registered day-level bootstrap intervals. It is reported whatever it shows, has no pass or fail and does not change the main result. Repeat and machine cannot be separated here, so a difference would not show that the machine caused it.
+
+**2026-12-26, version 1 closed.** Arm O scored 71.2%, below the registered 95%, so no other result counts and none was computed. Arms N, C, U and T and the Sonnet runs stay unscored. An unregistered diagnosis made after the result is in `results/ARM_O_NOTE.md`.

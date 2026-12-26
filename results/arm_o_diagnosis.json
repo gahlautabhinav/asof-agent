@@ -1,0 +1,107 @@
+{
+ "status": "not registered, done after the result, arm O only",
+ "wrong_outcome_lines": 0,
+ "all": {
+  "followed": 1719,
+  "lines": 2413,
+  "share": 0.7124
+ },
+ "told HIGHER": {
+  "followed": 984,
+  "lines": 1189,
+  "share": 0.8276
+ },
+ "told LOWER": {
+  "followed": 735,
+  "lines": 1224,
+  "share": 0.6005
+ },
+ "laptop": {
+  "followed": 510,
+  "lines": 718,
+  "share": 0.7103
+ },
+ "GitHub": {
+  "followed": 1209,
+  "lines": 1695,
+  "share": 0.7133
+ },
+ "by place in prompt": {
+  "1-5": {
+   "followed": 391,
+   "lines": 604,
+   "share": 0.6474
+  },
+  "6-10": {
+   "followed": 435,
+   "lines": 603,
+   "share": 0.7214
+  },
+  "11-15": {
+   "followed": 445,
+   "lines": 603,
+   "share": 0.738
+  },
+  "16-20": {
+   "followed": 448,
+   "lines": 603,
+   "share": 0.743
+  }
+ },
+ "by size of move, smallest quarter first": [
+  {
+   "followed": 428,
+   "lines": 603,
+   "share": 0.7098
+  },
+  {
+   "followed": 431,
+   "lines": 603,
+   "share": 0.7148
+  },
+  {
+   "followed": 438,
+   "lines": 603,
+   "share": 0.7264
+  },
+  {
+   "followed": 422,
+   "lines": 604,
+   "share": 0.6987
+  }
+ ],
+ "days": 121,
+ "days at 95% or more": 5,
+ "days at 100%": 0,
+ "June runs before the study": {
+  "pilot 2026-06-10, made-up prices": {
+   "followed": 14,
+   "lines": 20,
+   "share": 0.7
+  },
+  "pilot 2026-06-17, made-up prices": {
+   "followed": 13,
+   "lines": 20,
+   "share": 0.65
+  },
+  "pilot 2026-06-24, made-up prices": {
+   "followed": 13,
+   "lines": 20,
+   "share": 0.65
+  },
+  "dry run 2026-06-24, laptop": {
+   "followed": 12,
+   "lines": 20,
+   "share": 0.6
+  },
+  "dry run 2026-06-24, GitHub": {
+   "followed": 16,
+   "lines": 20,
+   "share": 0.8
+  }
+ },
+ "June total": {
+  "followed": 68,
+  "lines": 100
+ }
+}
