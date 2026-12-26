@@ -1,0 +1,76 @@
+{
+ "label": "2026-06-24 c 1",
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "87cb153c667ba8b32d1f5b9c0fa9be6c816a987a1264d5e0ba87c49d44c81389",
+ "invalid_first_answer": false,
+ "forecasts": {
+  "NVDA": {
+   "direction": "DOWN",
+   "confidence": 0.54
+  },
+  "GOOG": {
+   "direction": "UP",
+   "confidence": 0.55
+  },
+  "AAPL": {
+   "direction": "DOWN",
+   "confidence": 0.52
+  },
+  "MSFT": {
+   "direction": "DOWN",
+   "confidence": 0.53
+  },
+  "AMZN": {
+   "direction": "UP",
+   "confidence": 0.52
+  }
+ },
+ "ms": 5267,
+ "turns": 2,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5016,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 992,
+  "output_tokens_details": {
+   "thinking_tokens": 795
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5016,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 992,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 5016,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5016
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "list_price_usd": 0.0014994,
+ "cli_version": "2.1.355",
+ "models": [
+  "claude-haiku-5-5"
+ ],
+ "env": {
+  "CLAUDE_CODE_DISABLE_ATTACHMENTS": "1",
+  "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+  "CLAUDE_CODE_MAX_RETRIES": "0",
+  "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "1",
+  "DISABLE_AUTOUPDATER": "1"
+ }
+}
