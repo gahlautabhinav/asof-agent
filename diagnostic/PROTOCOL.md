@@ -3,7 +3,7 @@
 Written 2026-12-26, before any diagnostic call. Exploratory: it follows a failed study and cannot rescue it (see `results/ARM_O_NOTE.md`). Version 1's arms N, C, U and T and its Sonnet runs stay unscored.
 
 ## Question
-Told the outcome, version 1's model followed it on 71.2% of lines. Is that because the outcome line contradicts the 09:25 clock, because 20 stocks share one call, or because of the model?
+Told the outcome, version 1's model followed it on 71.2% of lines. Is that because the outcome line contradicts the 09:25 clock, because 20 stocks share one call (or make the prompt long), or because of the model?
 
 ## Conditions
 Each one changes only what its row says.
@@ -12,7 +12,7 @@ Each one changes only what its row says.
 |---|---|---|---|---|
 | a. current prompt | Haiku 5.5 | 09:25 | 20 | 1 |
 | b. clock after the close | Haiku 5.5 | **16:30** | 20 | 1 |
-| c. fewer stocks | Haiku 5.5 | 09:25 | **5** | 4 |
+| c. fewer stocks, so a shorter prompt | Haiku 5.5 | 09:25 | **5** | 4 |
 | d. both b and c | Haiku 5.5 | **16:30** | **5** | 4 |
 | e. other model | **Sonnet 5.5** | 09:25 | 20 | 1 |
 
@@ -37,13 +37,25 @@ The order of conditions is shuffled within each day.
 - Nothing is counted until all 88 calls are done. Every condition is then reported, with HIGHER and LOWER shown separately and the count for each day.
 - **How sure a pass is:** if lines were independent, a condition whose true rate is 90% would pass 2% of the time, 95% would pass 59%, and 98% would pass 99.5%. Lines in one call are not independent, so the real figures are less certain. A pass here is a reason to test that setup again, not proof.
 
+## When a cause is suggested
+Passing chooses a setup. It does not show a cause, because 152 against 151 is one line. A condition suggests a cause only if it does both:
+- it follows at least **16 more of the 160 lines** than a (10 points), and
+- it follows more lines than a on at least **6 of the 8 days**.
+
+Otherwise the report says "no clear cause" for it. If a condition meets both but stays below 152, the report says it helps but is not enough.
+
 ## What each result would mean
 - **a passes:** version 1's failure did not repeat on these days, and the comparison explains nothing.
-- **b passes, a fails:** consistent with the clock contradiction.
-- **c passes, a fails:** consistent with too many stocks per call.
-- **Only d passes:** consistent with both mattering.
-- **e passes, a fails:** consistent with a model difference.
-- **None passes:** the cause is not among these, and we stop and say so.
+- **b suggests a cause:** consistent with the clock contradicting the outcome line.
+- **c suggests a cause:** consistent with fewer stocks or a shorter prompt. c changes both, so it cannot tell them apart.
+- **b and c both do:** consistent with either change helping on its own.
+- **Only d does:** consistent with both changes being needed.
+- **e suggests a cause:** consistent with a model difference.
+- **None passes:** no setup here is good enough, and we stop and say so, whatever the comparisons show.
+
+The counts for a to d are always reported together, as clock by stocks per call.
+
+**Compare conditions with each other, not with version 1's 71.2%.** Made-up outcomes are unrelated to the real headlines, while version 1's were real, so a's rate may differ for that reason alone.
 
 Not tested: effort, headline length, and the wording of the outcome line. In b and d the system prompt still asks for a forecast of a session that is already over.
 
