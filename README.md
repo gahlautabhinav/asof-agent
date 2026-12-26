@@ -1,0 +1,91 @@
+# asof-agent
+
+**How much of an LLM trading agent's apparent skill comes from future news slipping in through a broken date filter?**
+
+**This study does not answer that question.** Its control check failed, so nothing can be said about late headlines, in either direction. This is not evidence that they have no effect.
+
+I built a strict news gateway and a preregistered experiment around it. In one group, the control, the model was told each stock's outcome in plain words, so it should have scored almost perfectly. Its forecast followed the stated outcome on **71.2%** of lines; the registered minimum was 95%. The other groups were not scored, as the registration requires, and will stay that way.
+
+The idea builds on [LLM Trading Agents Earn Beta, Not Alpha](https://arxiv.org/abs/2611.19530), which compared agents with clean, missing and late news. We did not find a study that shows an agent the same late story with its date hidden and with its future date visible. We did not read every related paper in full.
+
+## What was built
+- **A point-in-time gateway** (`scripts/gateway.py`), the only path from data to a prompt. It serves a record only if both of its times are readable, have a timezone and are not after the simulated time. Everything else is refused and logged with a reason. Over the study days it served 126,446 stories and refused 57,528 as too late; 81,738 repeated titles were dropped and logged.
+- **Tests with planted stories.** Future, undated and unreadable stories are planted at random, and the clean prompts must come out exactly as if they were never there.
+- **A real bug, reproduced.** The December 2025 version of [AI-Trader](https://github.com/HKUDS/AI-Trader/blob/81d570bb5009bf1346583fc3ec72a3dc0daa5b37/agent_tools/tool_jina_search.py) keeps pages whose date is missing or cannot be parsed, so a future story can get through. The tests quote its filter under its MIT licence and show the gateway refusing the same dates.
+- **A resumable runner** that logs every attempt before it starts, stops at a fixed cap and checks its inputs against checksums.
+
+## The experiment
+Claude Haiku 5.5 forecast UP or DOWN, open to close, for 20 large US stocks on 121 trading days (2026-07-01 to 2026-12-21), deciding at 09:25 New York time. All days are after the model's stated knowledge cutoff.
+
+| Group | News shown | Haiku calls | Status |
+|---|---|---|---|
+| N | none | 363 | not scored |
+| C | clean stories only | 363 | not scored |
+| U | clean, plus late stories marked "unknown" | 363 | not scored |
+| T | clean, plus the same late stories with their future date | 363 | not scored |
+| **O** | **clean, plus the stock's outcome stated outright** | **121** | **failed: 71.2%** |
+
+A further 363 calls to Claude Sonnet 5.5 (groups C, U and T) are not scored either. The run stored all 1,936 planned answers in 1,939 attempts, under a cap of 2,100. The rules were fixed in [PREREGISTRATION.md](PREREGISTRATION.md) before the first call, and changes are dated there.
+
+## How the control failed
+The model was told, for example, "this stock closed LOWER than it opened today", and was asked whether it would close higher or lower.
+
+| | Lines followed | Share |
+|---|---|---|
+| All | 1,719 of 2,413 | 71.2% |
+| Told HIGHER | 984 of 1,189 | 82.8% |
+| Told LOWER | 735 of 1,224 | 60.0% |
+
+An [unregistered check made afterwards](results/ARM_O_NOTE.md) found that every stated outcome matched the prices (0 wrong lines), so the prompts were right.
+
+**The warning was there before the full run.** Five earlier test runs of this group had followed only 68 of 100 lines. Claude reported those runs as "valid", which only meant the answers had the right format. Nobody compared the answers with the stated outcomes.
+
+## The diagnostic
+A [second test](diagnostic/PROTOCOL.md), planned before its first call, used 8 June days outside the study and made-up outcomes. Passing needed 95% of lines.
+
+| Setup | Lines followed | Share | Told HIGHER | Told LOWER | Passed |
+|---|---|---|---|---|---|
+| Current prompt (Haiku) | 118 of 160 | 73.8% | 66 of 80 | 52 of 80 | no |
+| Clock moved to after the close | 114 of 160 | 71.3% | 60 of 80 | 54 of 80 | no |
+| 5 stocks per call, so a shorter prompt | 107 of 160 | 66.9% | 59 of 80 | 48 of 80 | no |
+| Both changes | 110 of 160 | 68.8% | 62 of 80 | 48 of 80 | no |
+| Current prompt with Sonnet | 90 of 160 | 56.3% | 67 of 80 | 23 of 80 | no |
+
+**None of 5 setups passed, and none suggested a cause** under the rule set in advance. Under these prompts, neither model reliably followed a stated outcome, and we did not find out why. The changed setups were not better than the current prompt, but a test this small cannot rule out small effects. It used 107 attempts for 88 answers; the rest were dropped connections.
+
+## What we don't know
+- Whether late or undated headlines inflate an agent's apparent skill.
+- Why the models did not follow the stated outcome. The wording of the line, the length of the headline lists and the effort setting were not tested.
+- Whether other models, prompts or ways of calling the model would behave differently.
+
+## What I would do differently
+1. **Test the control first,** on days outside the study, and do not start the full run until it passes.
+2. **Check what a pilot's answers say,** not only that their format is valid.
+3. **Make the run stop itself:** finish the control group first and continue only if it passes.
+
+## Limits
+- `claude -p` always adds the real date and the operating system to the request, and on a laptop the account email. No documented switch turns this off.
+- The first 180 study answers came from a laptop and the rest on GitHub's Windows machines, with the same program and prompts. The few GitHub test calls overlapped the end of the laptop run; study calls never did.
+- One market, one period, two models from one company, and 20 stocks in each call.
+
+## Check it yourself
+```
+py -3.10 -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
+.venv/Scripts/python -m pytest
+.venv/Scripts/python scripts/make_readme.py --check
+```
+The tests need the `preregistration` git tag. No model is called. Rebuilding the study prompts, and `scripts/analysis.py`, also need the headline and price files, which are not on this branch.
+
+| Where | What |
+|---|---|
+| `results/analysis.json` | the registered result, exactly as produced |
+| `results/study/` | all stored answers, not scored except group O |
+| `results/arm_o_diagnosis.json`, `diagnostic/report.json` | the two follow-ups |
+| `evidence/` | call log, checksums, story counts and what the CLI sends |
+
+## Data and credits
+- **News:** headlines from [the GDELT Project](https://www.gdeltproject.org/).
+- **Prices:** Tiingo, under its personal-use terms. The repo holds checksums only, never prices or prompts that contain them.
+- **AI use:** Claude helped with code and drafts, and Claude models are the test subject. Abhinav Gahlaut owns the design decisions and reviews.
+- This measures how information leaks into an agent. It is not a trading strategy or investment advice.
