@@ -1,6 +1,6 @@
 """Download matched headlines for every study session. Resumable; prints counts only, never titles.
 
-`fetch_headlines.py PART PARTS` downloads one share of the days, for the GitHub workflow.
+`fetch_headlines.py PART PARTS` downloads one share of the days, to split the work between machines.
 
 Sessions saved before file counts were kept are downloaded again and compared with the saved copy.
 """

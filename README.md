@@ -75,7 +75,7 @@ py -3.10 -m venv .venv
 .venv/Scripts/python -m pytest
 .venv/Scripts/python scripts/make_readme.py --check
 ```
-The tests need the `preregistration` git tag. No model is called. Rebuilding the study prompts, and `scripts/analysis.py`, also need the headline and price files, which are not on this branch.
+The tests need the `preregistration` git tag. No model is called. Rebuilding the study prompts, and `scripts/analysis.py`, also need the headline and price files, which are not in this repo. `scripts/fetch_headlines.py` and `scripts/fetch_prices.py` download them; prices need your own Tiingo key.
 
 | Where | What |
 |---|---|
@@ -89,3 +89,6 @@ The tests need the `preregistration` git tag. No model is called. Rebuilding the
 - **Prices:** Tiingo, under its personal-use terms. The repo holds checksums only, never prices or prompts that contain them.
 - **AI use:** Claude helped with code and drafts, and Claude models are the test subject. Abhinav Gahlaut owns the design decisions and reviews.
 - This measures how information leaks into an agent. It is not a trading strategy or investment advice.
+
+## Licence
+[MIT](LICENSE), for the code in this repo. It does not cover GDELT headlines or Tiingo data, which keep their owners' terms. The quoted AI-Trader filter is under [its own MIT licence](tests/third_party/AI-Trader-LICENSE.txt).
