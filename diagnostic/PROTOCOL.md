@@ -61,3 +61,8 @@ Not tested: effort, headline length, and the wording of the outcome line. In b a
 
 ## Limits
 Eight days and one run per prompt. This shows which setups follow a stated outcome, not why the model behaves as it does, and it says nothing about late headlines. Version 2 is not designed here. When it is, its first step is the control, and the run stops if the control fails.
+
+## Change, 2026-12-26: cap raised from 100 to 112
+Decided by Abhinav before anything was counted. The run reached 100 attempts with 82 of 88 answers stored. All 18 other attempts were dropped connections (ECONNRESET). The 12 extra attempts are only for the 6 missing calls: 2026-06-25 d 1 to d 4, a 1 and e 1. The prompts are unchanged.
+
+**If 112 is also reached, the cap is not raised again.** The report then uses the 7 complete days for every condition: 140 lines each, 133 to pass, and a cause is suggested only with at least 14 more lines than a and a better result on at least 6 of the 7 days.

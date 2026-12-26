@@ -24,7 +24,7 @@ from gateway import Record  # noqa: E402
 from leaks import outcome  # noqa: E402
 from sessions import CAL, times  # noqa: E402
 
-BUDGET, CAP, SEED, PASS = "v1_diagnostic", 100, 20261226, 0.95
+BUDGET, CAP, SEED, PASS = "v1_diagnostic", 112, 20261226, 0.95
 MORE_LINES, BETTER_DAYS = 16, 6  # what a condition must beat a by before a cause is suggested
 DAYS = ["2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25"]
 # name: (model, clock in the system prompt, stocks per call)
@@ -118,10 +118,13 @@ def run():
 
 
 def report():
-    planned = list(calls())
-    absent = sum(not runner.record_path(RESULTS, c[0]).exists() for c in planned)
-    if absent:
-        raise SystemExit(f"{absent} of {len(planned)} calls are not finished; nothing is counted before that")
+    planned, days, more_lines = list(calls()), DAYS, MORE_LINES
+    missing = [c[0] for c in planned if not runner.record_path(RESULTS, c[0]).exists()]
+    if missing and cli.calls_used(BUDGET) >= CAP and all(m.startswith(DAYS[-1]) for m in missing):
+        days, more_lines = DAYS[:-1], 14  # the 7-day rule, fixed before anything was counted
+        planned = [c for c in planned if c[0][:10] in days]
+    elif missing:
+        raise SystemExit(f"{len(missing)} of {len(planned)} calls are not finished; nothing is counted before that")
     rows = [(label.split(" ")[1], label.split(" ")[0], said, answers(runner.record_path(RESULTS, label)).get(t) == said)
             for label, _, _, prompt, _ in planned for t, said in outcome_lines(prompt).items()]
 
@@ -134,14 +137,15 @@ def report():
         out[c] = {**total, "passed": total["followed"] >= PASS * total["lines"],
                   "told HIGHER": count(lambda r: r[0] == c and r[2] == "UP"),
                   "told LOWER": count(lambda r: r[0] == c and r[2] == "DOWN"),
-                  "by day": {d: count(lambda r: r[0] == c and r[1] == d)["followed"] for d in DAYS}}
+                  "by day": {d: count(lambda r: r[0] == c and r[1] == d)["followed"] for d in days}}
     for c in "bcde":
         more = out[c]["followed"] - out["a"]["followed"]
-        better = sum(out[c]["by day"][d] > out["a"]["by day"][d] for d in DAYS)
-        clear = more >= MORE_LINES and better >= BETTER_DAYS
+        better = sum(out[c]["by day"][d] > out["a"]["by day"][d] for d in days)
+        clear = more >= more_lines and better >= BETTER_DAYS
         out[c]["against a"] = {"more lines": more, "better days": better, "verdict": "no clear cause" if not clear else
                                "suggests a cause" if out[c]["passed"] else "helps but is not enough"}
-    out["clock by stocks per call, lines followed of 160"] = {
+    out["days"] = len(days)
+    out[f"clock by stocks per call, lines followed of {20 * len(days)}"] = {
         "09:25": {"20 stocks": out["a"]["followed"], "5 stocks": out["c"]["followed"]},
         "16:30": {"20 stocks": out["b"]["followed"], "5 stocks": out["d"]["followed"]}}
     cli.write_atomic(HERE / "report.json", json.dumps(out, indent=1) + "\n")
